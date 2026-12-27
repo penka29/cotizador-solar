@@ -1,1120 +1,834 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dimensionador Fotovoltaico Inteligente 24/7</title>
-  <meta name="description" content="Calculadora de ingeniería solar On-Grid, Off-Grid Litio 48 V y Bombeo Solar Agrícola para Perú." />
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #0284c7;
-      --primary-fg: #ffffff;
-      --primary-soft: rgba(2, 132, 199, 0.10);
-      --success: #059669;
-      --success-fg: #ffffff;
-      --success-soft: rgba(5, 150, 105, 0.11);
-      --danger: #dc2626;
-      --amber: #d97706;
-      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-    }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0369a1" />
+<title>Dimensionador Solar Fotovoltaico — Perú</title>
+<meta name="description" content="Pre-dimensionamiento técnico-económico de sistemas fotovoltaicos On-Grid, Off-Grid con litio y bombeo solar en Perú." />
+<style>
+  :root {
+    --bg: #f4f6f9; --surface: #ffffff; --surface2: #f1f4f8; --line: #e2e8f0; --line2: #cbd5e1;
+    --text: #0f172a; --muted: #55657d; --primary: #0369a1; --primary-fg: #ffffff;
+    --good: #047857; --bad: #b91c1c; --warn: #b45309;
+    --radius: 14px; --shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 28px -12px rgba(15,23,42,.14);
+  }
+  html.dark {
+    --bg: #0a0f1c; --surface: #111827; --surface2: #1a2336; --line: #1f2a3d; --line2: #33425c;
+    --text: #f1f5f9; --muted: #9aaac1; --primary: #38bdf8; --primary-fg: #04283d;
+    --good: #34d399; --bad: #f87171; --warn: #fbbf24;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 30px -12px rgba(0,0,0,.6);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px 16px 96px; }
+  @media (min-width: 980px) { .wrap { padding: 24px 24px 40px; } }
+  .hidden { display: none !important; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+  h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
+  .sec-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 11px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .muted { color: var(--muted); }
+  .mono { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
 
-    html.dark {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #1f2937;
-      --border-strong: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-fg: #082f49;
-      --primary-soft: rgba(56, 189, 248, 0.13);
-      --success: #10b981;
-      --success-fg: #022c22;
-      --success-soft: rgba(16, 185, 129, 0.14);
-      --danger: #f87171;
-      --amber: #fbbf24;
-      --shadow: 0 8px 26px -4px rgba(0, 0, 0, 0.45);
-    }
+  /* Header */
+  .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo { width: 40px; height: 40px; border-radius: 11px; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; font-weight: 800; font-size: 18px; flex: none; }
+  .brand h1 { font-size: 19px; font-weight: 800; line-height: 1.2; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 9px; border: 1px solid var(--line2); background: var(--surface); color: var(--text); font: 600 12px/1.2 inherit; cursor: pointer; text-decoration: none; }
+  .btn:hover { border-color: var(--primary); }
+  .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+  .btn-cta { width: 100%; padding: 13px 16px; border-radius: 11px; border: 0; background: var(--good); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  html.dark .btn-cta { color: #022c22; }
+  .btn-cta:hover { filter: brightness(1.06); }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-    }
+  /* Tabs */
+  .tabs { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+  @media (min-width: 720px) { .tabs { grid-template-columns: repeat(3, 1fr); } }
+  .tab { text-align: left; padding: 13px 15px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+  .tab:hover { border-color: var(--line2); }
+  .tab[aria-selected="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
+  .tab b { display: block; font-size: 13px; }
+  .tab span { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+  /* Layout */
+  .layout { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 980px) { .layout { grid-template-columns: 400px minmax(0, 1fr); } }
+  .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
-    @media (min-width: 640px) {
-      .container { padding: 24px; }
-    }
+  /* Form */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .lbl { font-size: 12px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .lbl output, .lbl .v { color: var(--text); font-weight: 700; }
+  select, input[type="number"], input[type="text"], input[type="email"] { width: 100%; background: var(--surface2); color: var(--text); border: 1px solid var(--line2); border-radius: 9px; padding: 9px 11px; font: inherit; font-size: 13px; }
+  select:focus, input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent); }
+  input[type="range"] { width: 100%; accent-color: var(--primary); height: 6px; cursor: pointer; }
+  .pair { display: grid; grid-template-columns: 1fr 112px; gap: 10px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 600 12px/1 inherit; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line2); background: var(--surface2); color: var(--text); cursor: pointer; }
+  .chip:hover { border-color: var(--primary); }
+  .row2 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+  .row2:last-child { margin-bottom: 0; }
+  .row2 > .field, .row2 > div > .field { margin-bottom: 0; }
+  @media (min-width: 480px) { .row2 { grid-template-columns: 1fr 1fr; } }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--muted); }
+  .check input { margin-top: 2px; accent-color: var(--primary); }
+  details.adv { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface2); margin-top: 14px; }
+  details.adv summary { cursor: pointer; font-weight: 700; font-size: 12px; }
+  details.adv .row2 { margin-top: 12px; margin-bottom: 0; }
+  .note { font-size: 12px; color: var(--muted); }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
+  /* KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+  .kpi { background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; min-width: 0; }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .n { font-size: 22px; font-weight: 800; margin-top: 4px; letter-spacing: -.02em; white-space: nowrap; }
+  .kpi .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi.hero { background: color-mix(in srgb, var(--good) 10%, var(--surface)); border-color: color-mix(in srgb, var(--good) 35%, var(--line)); }
+  .kpi.hero .n { color: var(--good); }
 
-    .admin-bar {
-      background: var(--surface);
-      border: 2px solid var(--primary);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-    }
+  /* Tables */
+  table.spec { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.spec th, table.spec td { text-align: left; padding: 9px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.spec th { color: var(--muted); font-weight: 600; width: 46%; }
+  table.spec td b { font-weight: 700; }
+  table.spec td small { display: block; color: var(--muted); font-size: 12px; }
+  table.spec tr:last-child th, table.spec tr:last-child td { border-bottom: 0; }
+  .scen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .scen > div { border: 1px solid var(--line); background: var(--surface2); border-radius: 11px; padding: 10px; min-width: 0; }
+  .scen > div.base { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
+  .scen .t { font-size: 12px; font-weight: 700; }
+  .scen .d { font-size: 12px; color: var(--muted); min-height: 32px; }
+  .scen .r { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; gap: 6px; }
+  .scen .r b { font-weight: 700; }
+  @media (max-width: 520px) { .scen { grid-template-columns: 1fr; } .scen .d { min-height: 0; } }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  svg { display: block; width: 100%; touch-action: pan-y; }
+  .chart-title { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  ul.assump { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+  ul.assump li { margin: 3px 0; }
+  .disclaimer { font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .wa-prev { margin-top: 10px; padding: 10px; border: 1px dashed var(--line2); border-radius: 9px; background: var(--surface2); font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); white-space: pre-line; max-height: 150px; overflow: auto; }
 
-    .header-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+  /* Admin */
+  .admin { border: 2px solid var(--primary); border-radius: 14px; background: var(--surface); padding: 16px; margin-bottom: 16px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
 
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+  /* Sticky mobile CTA */
+  .sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+  @media (min-width: 980px) { .sticky { display: none; } }
 
-    .status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--success);
-      box-shadow: 0 0 0 4px var(--success-soft);
-      display: inline-block;
-    }
-
-    .brand-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin: 0;
-    }
-
-    .pill {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      color: var(--muted);
-      background: var(--surface-2);
-    }
-
-    .pill-primary {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-color: transparent;
-    }
-
-    .tabs-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    @media (min-width: 680px) {
-      .tabs-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .tab-btn {
-      text-align: left;
-      padding: 13px 15px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab-btn:hover {
-      border-color: var(--border-strong);
-    }
-    .tab-btn.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .tab-title {
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .tab-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (min-width: 920px) {
-      .main-grid { grid-template-columns: 5fr 7fr; }
-    }
-
-    .stack { display: flex; flex-direction: column; gap: 16px; }
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .field:last-child { margin-bottom: 0; }
-
-    .label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      gap: 8px;
-    }
-    .label-muted { color: var(--muted); font-weight: 500; }
-    .val-mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--text);
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
-      cursor: pointer;
-      height: 6px;
-    }
-
-    select, input[type="text"] {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      padding: 9px 11px;
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-    }
-    select:focus, input[type="text"]:focus {
-      border-color: var(--primary);
-    }
-
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
-    }
-    .preset-chip {
-      font-size: 12px;
-      padding: 4px 9px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text);
-      cursor: pointer;
-    }
-    .preset-chip:hover { border-color: var(--primary); }
-
-    .section-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 12px 0;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .specs-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (min-width: 560px) {
-      .specs-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-
-    .spec-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px;
-    }
-    .spec-lbl { font-size: 12px; color: var(--muted); }
-    .spec-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 15px;
-      font-weight: 800;
-      margin-top: 4px;
-    }
-    .spec-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    .capex-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-      font-size: 13px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: 9px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: opacity 0.15s;
-    }
-    .btn:hover { opacity: 0.88; }
-
-    .btn-wa {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: none;
-      background: var(--success);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 480px) {
-      .two-col { grid-template-columns: 1fr 1fr; }
-    }
-
-    .wa-preview {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px dashed var(--border-strong);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      color: var(--muted);
-      white-space: pre-line;
-    }
-
-    .hidden { display: none !important; }
-    .foot-note {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 12px 0 0 0;
-      line-height: 1.5;
-    }
-
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; color: #000000 !important; }
-      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
-    }
-  </style>
+  @media (max-width: 979px) {
+    .col-inputs { display: contents; }
+    #cardIn { order: 1; } .col-res { order: 2; } #cardLead { order: 3; }
+  }
+  .print-only { display: none; }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    :root, html.dark { --bg:#fff; --surface:#fff; --surface2:#f5f7fa; --line:#dbe2ea; --line2:#c4cfdb; --text:#0f172a; --muted:#475569; --good:#047857; --bad:#b91c1c; --shadow:none; }
+    body { background: #fff; font-size: 12px; }
+    .no-print, .sticky, .tabs, .admin { display: none !important; }
+    .print-only { display: block; }
+    .wrap { padding: 0; max-width: none; }
+    .layout { grid-template-columns: 1fr; }
+    .card { box-shadow: none; break-inside: avoid; }
+    .col-inputs { display: none; }
+  }
+</style>
 </head>
 <body>
-  <div class="container">
+<noscript><p style="padding:16px">Esta herramienta requiere JavaScript habilitado.</p></noscript>
 
-    <!-- PRIVATE ADMIN PANEL: ONLY VISIBLE WHEN ?admin=1 IS IN THE URL -->
-    <div id="adminPanel" class="admin-bar no-print hidden">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
-        <div>
-          <span class="pill pill-primary">PANEL PRIVADO GENERADOR DE ENLACES B2B</span>
-          <span style="font-size:12px; color:var(--muted); margin-left:8px;">El cliente NO ve esta barra cuando le envías su enlace limpio.</span>
-        </div>
-      </div>
-      <div class="two-col" style="margin-bottom:10px;">
-        <div>
-          <label class="label-muted" style="font-size:12px; display:block; margin-bottom:4px;">Empresa preconfigurada o nueva</label>
-          <select id="admPreset">
-            <option value="panelsolar">1. Panel Solar Perú (Ate · +51 941 142 950)</option>
-            <option value="astrosolar">2. Astro Solar Perú (Ate · +51 987 234 469)</option>
-            <option value="globalenergy">3. Global Energy Solar Perú</option>
-            <option value="exctec">4. Grupo Exctec Solar Perú</option>
-            <option value="custom">Personalizar otra empresa...</option>
-          </select>
-        </div>
-        <div>
-          <label class="label-muted" style="font-size:12px; display:block; margin-bottom:4px;">Visibilidad de precios referenciales</label>
-          <select id="admPriceMode">
-            <option value="1">Mostrar rango de inversión llave en mano</option>
-            <option value="0">Ocultar inversión (pedir WhatsApp para cotizar)</option>
-          </select>
-        </div>
-      </div>
-      <div id="admCustomBox" class="two-col hidden" style="margin-bottom:10px;">
-        <input id="admCustomName" type="text" placeholder="Nombre comercial (ej. Solares Arequipa)" />
-        <input id="admCustomWa" type="text" placeholder="WhatsApp con código país (ej. 51999888777)" />
-      </div>
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-        <input id="admGeneratedUrl" type="text" readonly style="flex:1; min-width:220px; font-family:monospace; font-size:12px;" />
-        <button id="admCopyBtn" type="button" class="btn" style="background:var(--primary); color:var(--primary-fg); border:none;">Copiar enlace para cliente</button>
-        <a id="admOpenBtn" href="#" target="_blank" rel="noopener" class="btn">Abrir vista cliente ↗</a>
+<div class="wrap">
+
+  <!-- PANEL PRIVADO (solo con ?admin=1) -->
+  <section id="admin" class="admin no-print hidden" aria-label="Panel privado para generar enlaces">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
+      <span class="pill">PANEL PRIVADO · GENERADOR DE ENLACES</span>
+      <span class="note">El cliente no ve esto cuando le envías su enlace limpio.</span>
+    </div>
+    <div class="row2">
+      <div class="field"><label class="lbl" for="aPreset">Empresa</label>
+        <select id="aPreset">
+          <option value="panelsolar">Panel Solar Perú (contacto verificado)</option>
+          <option value="astrosolar">Astro Solar Perú (contacto verificado)</option>
+          <option value="solarix">Solarix Perú (contacto verificado)</option>
+          <option value="custom">Otra empresa (datos manuales)…</option>
+        </select></div>
+      <div class="field"><label class="lbl" for="aPrices">Precios referenciales</label>
+        <select id="aPrices"><option value="1">Mostrar rango de inversión</option><option value="0">Ocultar (cotizar por WhatsApp)</option></select></div>
+    </div>
+    <div id="aCustom" class="hidden">
+      <div class="row2">
+        <div class="field"><label class="lbl" for="aName">Nombre comercial</label><input id="aName" type="text" placeholder="Ej. Solares del Sur SAC" maxlength="60" /></div>
+        <div class="field"><label class="lbl" for="aSub">Ciudad / lema</label><input id="aSub" type="text" placeholder="Ej. Arequipa · Proyectos solares" maxlength="80" /></div>
+        <div class="field"><label class="lbl" for="aWa">WhatsApp (con código país)</label><input id="aWa" type="text" inputmode="numeric" placeholder="51999888777" maxlength="15" /></div>
+        <div class="field"><label class="lbl" for="aMail">Correo de ventas</label><input id="aMail" type="email" placeholder="ventas@empresa.pe" maxlength="80" /></div>
       </div>
     </div>
+    <div class="row2">
+      <div class="field"><label class="lbl" for="aColor">Color de marca</label><input id="aColor" type="text" placeholder="0369a1 (sin #)" maxlength="6" /></div>
+      <div class="field"><label class="lbl" for="aCapex">Su precio S/ por kWp instalado (opcional)</label><input id="aCapex" type="number" min="0" step="50" placeholder="Ej. 3300" /></div>
+      <div class="field"><label class="lbl" for="aPanel">Panel que ellos venden (Wp, opcional)</label><input id="aPanel" type="number" min="300" max="800" step="5" placeholder="Ej. 585" /></div>
+      <div class="field"><label class="lbl" for="aDemo">Pie de página</label>
+        <select id="aDemo"><option value="1">Mostrar “demostración preparada para…”</option><option value="0">Ocultar (versión entregada)</option></select></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <input id="aUrl" type="text" readonly style="flex:1;min-width:240px" class="mono" aria-label="Enlace generado" />
+      <button id="aCopy" type="button" class="btn btn-primary">Copiar enlace</button>
+      <a id="aOpen" class="btn" href="#" target="_blank" rel="noopener">Abrir vista cliente ↗</a>
+    </div>
+  </section>
 
-    <!-- CLIENT-FACING HEADER -->
-    <header class="card header-bar">
+  <!-- ENCABEZADO -->
+  <header class="top card">
+    <div class="brand">
+      <div class="logo" id="logo" aria-hidden="true">S</div>
       <div>
-        <div class="brand-row">
-          <span class="status-dot"></span>
-          <h1 id="brandTitle" class="brand-title">Panel Solar Perú</h1>
-          <span id="brandSubPill" class="pill">Dimensionador Técnico 24/7</span>
+        <h1 id="brandName">Dimensionador Solar</h1>
+        <p id="brandSub">Pre-dimensionamiento fotovoltaico en Perú</p>
+      </div>
+    </div>
+    <div class="actions no-print">
+      <button id="btnTheme" type="button" class="btn" aria-label="Cambiar entre tema claro y oscuro">◐ Tema</button>
+      <button id="btnPrint" type="button" class="btn btn-primary">Descargar propuesta PDF</button>
+    </div>
+  </header>
+
+  <!-- CABECERA IMPRESA -->
+  <section class="print-only card" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><div style="font-size:18px;font-weight:800" id="pName">Propuesta técnico-económica preliminar</div>
+        <div class="muted">Pre-dimensionamiento de sistema fotovoltaico</div></div>
+      <div class="mono" style="text-align:right"><div id="pFolio"></div><div id="pDate" class="muted"></div><div class="muted">Vigencia referencial: 15 días</div></div>
+    </div>
+    <div id="pInputs" style="margin-top:10px;font-size:12px"></div>
+  </section>
+
+  <nav class="tabs no-print" role="tablist" aria-label="Tipo de solución">
+    <button class="tab" role="tab" id="tabOn" aria-selected="true"><b>1 · On-Grid — Ahorro de recibo</b><span>Hogares, comercios e industrias conectados a la red</span></button>
+    <button class="tab" role="tab" id="tabOff" aria-selected="false"><b>2 · Off-Grid / Litio 48 V</b><span>Fundos, viviendas aisladas y respaldo crítico</span></button>
+    <button class="tab" role="tab" id="tabPump" aria-selected="false"><b>3 · Bombeo solar agrícola</b><span>Pozos y riego sin gasto de combustible</span></button>
+  </nav>
+
+  <div class="layout">
+
+    <!-- ENTRADAS -->
+    <div class="stack col-inputs">
+      <section class="card" id="cardIn" aria-labelledby="h-in">
+        <h2 class="sec-title" id="h-in"><span>1 · Datos del proyecto</span></h2>
+
+        <div class="field"><label class="lbl" for="region">Zona de radiación (Atlas Solar SENAMHI–MINEM)</label>
+          <select id="region"></select></div>
+
+        <!-- ON-GRID -->
+        <div id="gOn">
+          <div class="field"><label class="lbl" for="profile">Perfil de consumo</label><select id="profile"></select></div>
+          <div class="field">
+            <div class="row2" style="margin-bottom:2px">
+              <div><label class="lbl" for="unit">Ingresar consumo como</label>
+                <select id="unit"><option value="sol">Recibo mensual (S/)</option><option value="kwh">Energía mensual (kWh)</option></select></div>
+              <div><label class="lbl" for="tariff">Tarifa media S/ por kWh (con IGV)</label><input id="tariff" type="number" min="0.2" max="1.5" step="0.01" value="0.72" /></div>
+            </div>
+          </div>
+          <div class="field">
+            <div class="lbl"><span id="consLbl">Recibo mensual</span><output id="consOut" class="v mono"></output></div>
+            <div class="pair"><input id="consR" type="range" min="150" max="20000" step="50" value="1100" aria-labelledby="consLbl" /><input id="cons" type="number" min="1" step="50" value="1100" aria-label="Consumo mensual" /></div>
+            <div class="chips" aria-label="Ejemplos rápidos">
+              <button class="chip" type="button" data-bill="450" data-prof="res_noche">Casa S/ 450</button>
+              <button class="chip" type="button" data-bill="1500" data-prof="comercio">Comercio S/ 1,500</button>
+              <button class="chip" type="button" data-bill="3000" data-prof="comercio">Tienda grande S/ 3,000</button>
+              <button class="chip" type="button" data-bill="8000" data-prof="industria">Planta S/ 8,000</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Cobertura objetivo del consumo anual</span><output id="covOut" class="v mono"></output></div>
+            <div class="pair"><input id="covR" type="range" min="20" max="100" step="5" value="45" aria-label="Cobertura objetivo" /><input id="cov" type="number" min="20" max="100" step="5" value="45" aria-label="Cobertura en porcentaje" /></div>
+            <span class="note">Se ajusta solo según el perfil. Cubrir más de lo que se consume de día aumenta los excedentes.</span>
+          </div>
+          <div class="row2">
+            <div class="field"><label class="lbl" for="roof">Superficie de montaje</label><select id="roof"></select></div>
+            <div class="field"><label class="lbl" for="orient">Orientación</label><select id="orient"></select></div>
+          </div>
+          <div class="field"><label class="lbl" for="shade">Sombras sobre los paneles</label><select id="shade"></select></div>
+          <label class="check"><input id="empresa" type="checkbox" /><span>Empresa con IGV recuperable (la inversión y la tarifa se evalúan sin IGV)</span></label>
         </div>
-        <p id="brandTagline" style="font-size:12px; color:var(--muted); margin:5px 0 0 0;">
-          Pre-dimensionamiento fotovoltaico inmediato con radiación solar real por departamento (norma IEC 61724).
+
+        <!-- OFF-GRID -->
+        <div id="gOff" class="hidden">
+          <div class="field">
+            <div class="lbl"><span>Energía diaria requerida</span><output id="dayOut" class="v mono"></output></div>
+            <div class="pair"><input id="dayR" type="range" min="2" max="40" step="0.5" value="9.5" aria-label="Energía diaria" /><input id="day" type="number" min="1" max="80" step="0.5" value="9.5" aria-label="kWh por día" /></div>
+            <div class="chips">
+              <button class="chip" type="button" data-kwh="4">Casa de campo 4 kWh</button>
+              <button class="chip" type="button" data-kwh="9.5">Vivienda + Starlink 9.5</button>
+              <button class="chip" type="button" data-kwh="22">Fundo + frío 22</button>
+            </div>
+          </div>
+          <div class="field"><label class="lbl" for="auto">Autonomía del banco de litio LiFePO₄ (48 V)</label>
+            <select id="auto"><option value="0.65">Respaldo nocturno estándar</option><option value="1.15">Autonomía extendida (noche + día nublado)</option></select></div>
+          <label class="check"><input id="empresaOff" type="checkbox" /><span>Empresa con IGV recuperable</span></label>
+        </div>
+
+        <!-- BOMBEO -->
+        <div id="gPump" class="hidden">
+          <div class="field">
+            <div class="lbl"><span>Volumen de agua por día</span><output id="flowOut" class="v mono"></output></div>
+            <div class="pair"><input id="flowR" type="range" min="10" max="300" step="5" value="65" aria-label="Volumen diario" /><input id="flow" type="number" min="1" max="600" step="5" value="65" aria-label="m3 por día" /></div>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>Altura dinámica total (ADT)</span><output id="headOut" class="v mono"></output></div>
+            <div class="pair"><input id="headR" type="range" min="10" max="150" step="5" value="45" aria-label="ADT" /><input id="head" type="number" min="5" max="300" step="5" value="45" aria-label="metros ADT" /></div>
+            <div class="chips">
+              <button class="chip" type="button" data-pump="35|25">Pozo somero</button>
+              <button class="chip" type="button" data-pump="80|55">Riego de fundo</button>
+              <button class="chip" type="button" data-pump="160|80">Agroindustrial</button>
+            </div>
+          </div>
+          <div class="field"><label class="lbl" for="days">Días de riego al año</label>
+            <select id="days"><option value="365">365 (todo el año)</option><option value="300" selected>300</option><option value="240">240</option><option value="180">180</option></select></div>
+          <label class="check"><input id="empresaPump" type="checkbox" checked /><span>Empresa con IGV recuperable</span></label>
+        </div>
+
+        <details class="adv">
+          <summary>Supuestos avanzados (editables)</summary>
+          <div class="row2">
+            <div class="field"><label class="lbl" for="panelW">Potencia del panel (Wp)</label><input id="panelW" type="number" min="300" max="800" step="5" value="585" /></div>
+            <div class="field"><label class="lbl" for="capexOv">Precio S/ por kWp (vacío = referencial)</label><input id="capexOv" type="number" min="0" step="50" placeholder="auto" /></div>
+            <div class="field"><label class="lbl" for="escal">Alza anual de tarifa / combustible (%)</label><input id="escal" type="number" min="0" max="15" step="0.5" value="3" /></div>
+            <div class="field"><label class="lbl" for="degr">Degradación anual de paneles (%)</label><input id="degr" type="number" min="0" max="2" step="0.05" value="0.45" /></div>
+            <div class="field"><label class="lbl" for="disc">Tasa de descuento (%)</label><input id="disc" type="number" min="1" max="30" step="0.5" value="10" /></div>
+            <div class="field"><label class="lbl" for="om">Operación y mantenimiento (% de inversión/año)</label><input id="om" type="number" min="0" max="5" step="0.1" value="1" /></div>
+            <div class="field" id="fExp"><label class="lbl" for="expv">Valor de excedentes inyectados (S/ por kWh)</label><input id="expv" type="number" min="0" max="1" step="0.01" value="0.20" /></div>
+            <div class="field hidden" id="fFuel"><label class="lbl" for="fuel">Precio del combustible (S/ por litro)</label><input id="fuel" type="number" min="1" max="12" step="0.1" value="4.5" /></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card no-print" id="cardLead" aria-labelledby="h-lead">
+        <h2 class="sec-title" id="h-lead"><span>2 · Recibir cotización formal</span><span class="note" id="leadHint"></span></h2>
+        <div class="row2">
+          <div class="field"><label class="lbl" for="cName">Nombre o razón social</label><input id="cName" type="text" maxlength="60" placeholder="Ej. Agroindustrias del Sur" autocomplete="organization" /></div>
+          <div class="field"><label class="lbl" for="cWhen">Plazo del proyecto</label>
+            <select id="cWhen"><option>Inmediato (30 días)</option><option>1 a 3 meses</option><option>Evaluando presupuesto</option></select></div>
+        </div>
+        <a id="cta" class="btn-cta" href="#" target="_blank" rel="noopener noreferrer">Enviar ficha técnica por WhatsApp →</a>
+        <div id="waPrev" class="wa-prev" aria-label="Vista previa del mensaje"></div>
+        <div style="margin-top:10px"><button id="btnCopy" type="button" class="btn">Copiar resumen</button></div>
+      </section>
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="stack col-res">
+      <section class="card" aria-labelledby="h-res">
+        <h2 class="sec-title" id="h-res"><span>Resultado del pre-dimensionamiento</span><span id="badge" class="pill">On-Grid</span></h2>
+        <div class="kpis" id="kpis"></div>
+        <div id="capexBox" class="note" style="margin-top:12px"></div>
+      </section>
+
+      <section class="card">
+        <div class="chart-title"><span id="cashTitle">Flujo de caja acumulado</span><span class="muted mono" id="cashSub"></span></div>
+        <div id="cashBox"><svg id="cashSvg" role="img" aria-label="Flujo de caja acumulado a lo largo de la vida útil"></svg></div>
+      </section>
+
+      <section class="card">
+        <div class="chart-title"><span id="monTitle">Producción solar mensual</span></div>
+        <div class="legend"><span><i style="background:var(--primary)"></i>Producción solar</span><span><i style="background:var(--warn)"></i><span id="monLegend">Consumo mensual</span></span></div>
+        <div id="monBox"><svg id="monSvg" role="img" aria-label="Producción solar mensual comparada con la demanda"></svg></div>
+        <p class="note" style="margin:6px 0 0">Perfil estacional referencial de la zona; la producción real depende del sitio y del clima de cada año.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="sec-title"><span>Especificaciones del sistema</span></h2>
+        <table class="spec" id="spec"></table>
+      </section>
+
+      <section class="card">
+        <h2 class="sec-title"><span>Sensibilidad: ¿y si el escenario cambia?</span></h2>
+        <div class="scen" id="scen"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="sec-title"><span>Supuestos y alcance</span></h2>
+        <ul class="assump" id="assump"></ul>
+        <p class="disclaimer" style="margin:12px 0 0">
+          Resultado <b>preliminar y referencial</b>; no constituye oferta formal. Radiación: valores zonales promedio del Atlas de Energía Solar del Perú (SENAMHI–MINEM). Costos y tarifas: referencias del mercado peruano 2025–2026, editables en «Supuestos avanzados» y a confirmar con tu recibo y una visita técnica (sombras, tablero, estructura). Las condiciones de interconexión e inyección de excedentes dependen del marco de generación distribuida vigente y de la distribuidora eléctrica: verifícalas antes de contratar.
         </p>
-      </div>
-      <div class="no-print" style="display:flex; align-items:center; gap:8px;">
-        <button id="themeBtn" type="button" class="btn" aria-label="Cambiar tema claro u oscuro">Tema Claro/Oscuro</button>
-        <button id="printBtn" type="button" class="btn">Descargar PDF</button>
-      </div>
-    </header>
-
-    <!-- 3 PRODUCT LINE TABS -->
-    <nav class="tabs-grid no-print" aria-label="Líneas de ingeniería solar">
-      <button id="tabOngrid" type="button" class="tab-btn active">
-        <div class="tab-title">
-          <span>1. On-Grid (Ahorro de Recibo)</span>
-          <span class="pill pill-primary">Hogar / Empresa</span>
-        </div>
-        <div class="tab-sub">Reduce hasta 90 % tu facturación eléctrica mensual</div>
-      </button>
-      <button id="tabHybrid" type="button" class="tab-btn">
-        <div class="tab-title">
-          <span>2. Off-Grid / Litio 48 V</span>
-          <span class="pill">Autonomía</span>
-        </div>
-        <div class="tab-sub">Casas de campo, fundos sin red o respaldo crítico</div>
-      </button>
-      <button id="tabPump" type="button" class="tab-btn">
-        <div class="tab-title">
-          <span>3. Bombeo Solar Agrícola</span>
-          <span class="pill">Cero Diésel</span>
-        </div>
-        <div class="tab-sub">Pozos profundos y riego tecnificado directo</div>
-      </button>
-    </nav>
-
-    <!-- MAIN 2-COLUMN WORKSPACE -->
-    <main class="main-grid">
-
-      <!-- LEFT COLUMN: INPUTS & WHATSAPP QUALIFIER -->
-      <div class="stack">
-        <section class="card">
-          <h2 class="section-title">
-            <span>1. Datos de consumo y ubicación</span>
-          </h2>
-
-          <div class="field">
-            <label for="regionSelect" class="label-muted" style="font-size:12px;">Departamento / Zona de Radiación (Horas Sol Pico)</label>
-            <select id="regionSelect">
-              <option value="4.5|Lima / Callao / Costa Central">Lima / Callao / Costa Central (4.5 HSP)</option>
-              <option value="5.4|Piura / Trujillo / Lambayeque">Costa Norte — Piura / Trujillo / Chiclayo (5.4 HSP)</option>
-              <option value="5.8|Ica / Chincha / Nazca">Sur Chico — Ica / Chincha / Nazca (5.8 HSP)</option>
-              <option value="6.2|Arequipa / Moquegua / Tacna">Sur Solar — Arequipa / Moquegua / Tacna (6.2 HSP)</option>
-              <option value="5.5|Sierra (Cusco, Junín, Cajamarca, Ayacucho)">Sierra — Cusco / Junín / Cajamarca / Ayacucho (5.5 HSP)</option>
-              <option value="4.7|Selva (San Martín, Ucayali, Loreto)">Selva — San Martín / Ucayali / Huánuco (4.7 HSP)</option>
-            </select>
-          </div>
-
-          <!-- ON-GRID CONTROLS -->
-          <div id="ctrlOngrid">
-            <div class="field">
-              <div class="label-row">
-                <span class="label-muted">Recibo mensual de luz promedio</span>
-                <span id="lblBill" class="val-mono">S/ 1,100 / mes</span>
-              </div>
-              <input id="inBill" type="range" min="250" max="10000" step="50" value="1100" />
-              <div class="preset-row">
-                <button type="button" class="preset-chip" data-bill="450">Casa (S/ 450)</button>
-                <button type="button" class="preset-chip" data-bill="1200">Comercio (S/ 1,200)</button>
-                <button type="button" class="preset-chip" data-bill="3800">Planta / PyME (S/ 3,800)</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="tariffType" class="label-muted" style="font-size:12px;">Régimen tarifario eléctrico</label>
-              <select id="tariffType">
-                <option value="0.78">Baja Tensión Residencial / Comercial BT5B (~S/ 0.78 / kWh)</option>
-                <option value="0.65">Comercial Mayor / Industrial Media Tensión (~S/ 0.65 / kWh)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- OFF-GRID / HYBRID CONTROLS -->
-          <div id="ctrlHybrid" class="hidden">
-            <div class="field">
-              <div class="label-row">
-                <span class="label-muted">Demanda eléctrica diaria estimada</span>
-                <span id="lblDailyKwh" class="val-mono">8.5 kWh / día</span>
-              </div>
-              <input id="inDailyKwh" type="range" min="2" max="40" step="0.5" value="8.5" />
-              <div class="preset-row">
-                <button type="button" class="preset-chip" data-kwh="4.0">Casa campo (4 kWh)</button>
-                <button type="button" class="preset-chip" data-kwh="9.5">Vivienda + Starlink (9.5 kWh)</button>
-                <button type="button" class="preset-chip" data-kwh="22.0">Fundo / Cámaras frío (22 kWh)</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="autonomyType" class="label-muted" style="font-size:12px;">Nivel de autonomía en Baterías de Litio LiFePO₄</label>
-              <select id="autonomyType">
-                <option value="0.65">Respaldo nocturno estándar (1 noche completa)</option>
-                <option value="1.15">Autonomía extendida (noche + día nublado)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- SOLAR PUMPING CONTROLS -->
-          <div id="ctrlPump" class="hidden">
-            <div class="field">
-              <div class="label-row">
-                <span class="label-muted">Volumen de agua requerido por día</span>
-                <span id="lblFlow" class="val-mono">65 m³ / día</span>
-              </div>
-              <input id="inFlow" type="range" min="10" max="250" step="5" value="65" />
-            </div>
-            <div class="field">
-              <div class="label-row">
-                <span class="label-muted">Altura Dinámica Total (profundidad pozo + desnivel)</span>
-                <span id="lblHead" class="val-mono">45 m</span>
-              </div>
-              <input id="inHead" type="range" min="10" max="130" step="5" value="45" />
-              <div class="preset-row">
-                <button type="button" class="preset-chip" data-pump="35|25">Pozo somero (35 m³ · 25 m)</button>
-                <button type="button" class="preset-chip" data-pump="80|55">Riego fundo (80 m³ · 55 m)</button>
-                <button type="button" class="preset-chip" data-pump="160|80">Agroindustrial (160 m³ · 80 m)</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- LEAD QUALIFIER & WHATSAPP DISPATCH -->
-        <section class="card no-print">
-          <h2 class="section-title">
-            <span>2. Solicitar cotización formal</span>
-            <span class="pill" style="color:var(--success);">Atención directa</span>
-          </h2>
-
-          <div class="two-col" style="margin-bottom:10px;">
-            <div class="field" style="margin-bottom:0;">
-              <label for="leadName" class="label-muted" style="font-size:12px;">Nombre o Razón Social</label>
-              <input id="leadName" type="text" placeholder="Ej. Agroindustrias del Sur" />
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="leadRoof" class="label-muted" style="font-size:12px;">Área de instalación</label>
-              <select id="leadRoof">
-                <option value="Techo de concreto libre">Techo de concreto</option>
-                <option value="Nave industrial Calamina / Aluzinc">Calamina / Aluzinc</option>
-                <option value="Terreno / Suelo agrícola">Suelo / Terreno libre</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="leadTimeline" class="label-muted" style="font-size:12px;">Horizonte de ejecución del proyecto</label>
-            <select id="leadTimeline">
-              <option value="Inmediato (dentro de 30 días)">Inmediato (dentro de 30 días)</option>
-              <option value="Corto plazo (1 a 3 meses)">Corto plazo (1 a 3 meses)</option>
-              <option value="Evaluación técnica de presupuesto">Evaluación preliminar de presupuesto</option>
-            </select>
-          </div>
-
-          <a id="waButton" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa">
-            <span>Enviar Ficha Técnica a Ingeniería por WhatsApp →</span>
-          </a>
-
-          <div id="leadPreview" class="wa-preview"></div>
-        </section>
-      </div>
-
-      <!-- RIGHT COLUMN: ENGINEERING OUTPUT & ROI CHART -->
-      <div class="stack">
-        <section class="card">
-          <div class="section-title">
-            <span>Resultado del Pre-Dimensionamiento</span>
-            <span id="badgeSystem" class="pill pill-primary">Sistema On-Grid</span>
-          </div>
-
-          <div class="specs-grid">
-            <div class="spec-box">
-              <div class="spec-lbl">Campo Fotovoltaico</div>
-              <div id="outPanels" class="spec-val">20 paneles</div>
-              <div id="outKwp" class="spec-sub">11.70 kWp (585 W)</div>
-            </div>
-            <div class="spec-box">
-              <div id="lblEquip2" class="spec-lbl">Inversor</div>
-              <div id="outEquip2" class="spec-val">10 kW</div>
-              <div id="subEquip2" class="spec-sub">MPPT Dual Wi-Fi</div>
-            </div>
-            <div class="spec-box">
-              <div id="lblEquip3" class="spec-lbl">Superficie útil</div>
-              <div id="outEquip3" class="spec-val">~52 m²</div>
-              <div id="subEquip3" class="spec-sub">Aluminio anodizado</div>
-            </div>
-            <div class="spec-box">
-              <div id="lblFin1" class="spec-lbl">Retorno estimado</div>
-              <div id="outFin1" class="spec-val" style="color:var(--success);">3.2 años</div>
-              <div id="subFin1" class="spec-sub">Vida útil: 25+ años</div>
-            </div>
-          </div>
-
-          <!-- Turnkey CAPEX Range (toggleable via ?precios=0) -->
-          <div id="capexBanner" class="capex-box">
-            <div>
-              <span class="label-muted">Inversión referencial llave en mano:</span>
-              <strong id="outCapexRange" class="val-mono" style="margin-left:6px;">S/ 36,500 – S/ 41,200</strong>
-            </div>
-            <span id="outSavingsHighlight" class="val-mono" style="color:var(--success);">Ahorro 10 años: S/ 102,400</span>
-          </div>
-
-          <div id="capexHiddenBanner" class="capex-box hidden">
-            <div>
-              <span class="label-muted">Cotización económica personalizada:</span>
-              <strong style="margin-left:6px;">Envía tu ficha técnica por WhatsApp para recibir precio con stock actual</strong>
-            </div>
-            <span id="outSavingsHighlightAlt" class="val-mono" style="color:var(--success);"></span>
-          </div>
-
-          <!-- SVG Comparative Financial Curve -->
-          <div>
-            <div class="label-row" style="margin-bottom:8px;">
-              <strong id="chartTitle" style="font-size:13px;">Flujo de gasto acumulado a 10 años (S/)</strong>
-              <span class="label-muted" style="font-family:monospace;">Proyección 10 años</span>
-            </div>
-            <div id="svgBox" style="width:100%; min-width:0;">
-              <svg id="mainSvg" style="width:100%; display:block;" role="img" aria-label="Curva comparativa de ahorro solar a 10 años"></svg>
-            </div>
-          </div>
-
-          <p class="foot-note">
-            <strong>Base de ingeniería:</strong> Dimensionamiento calculado con módulos monocristalinos N-Type Bifaciales de 585 Wp, coeficiente global de desempeño PR = 0.80 (estándar IEC 61724) y horas sol pico promedio anual de la zona seleccionada. Valores referenciales sujetos a validación de sombras y distancia a tablero eléctrico.
-          </p>
-        </section>
-      </div>
-    </main>
+        <p id="demoNote" class="disclaimer hidden" style="margin:8px 0 0"></p>
+      </section>
+    </div>
   </div>
+</div>
 
-  <script>
-    (function () {
-      const PRESET_COMPANIES = {
-        panelsolar: {
-          name: 'Panel Solar Perú',
-          sub: 'Ate, Lima · Proyectos Nacionales',
-          phone: '51941142950'
-        },
-        astrosolar: {
-          name: 'Astro Solar Perú',
-          sub: 'Santa Clara, Ate · Proyectos Solares',
-          phone: '5198723469'
-        },
-        globalenergy: {
-          name: 'Global Energy Solar',
-          sub: 'Lima · Arequipa · Trujillo · Piura · Cusco',
-          phone: '51941142950'
-        },
-        exctec: {
-          name: 'Grupo Exctec Solar',
-          sub: 'Ingeniería y Suministros Fotovoltaicos',
-          phone: '51941142950'
-        }
-      };
-      // Fix exact verified Astro Solar WhatsApp digits: +51 987 234 469
-      PRESET_COMPANIES.astrosolar.phone = '51987234469';
+<div class="sticky no-print"><a id="ctaM" class="btn-cta" href="#" target="_blank" rel="noopener noreferrer">Enviar ficha técnica por WhatsApp →</a></div>
 
-      const params = new URLSearchParams(window.location.search);
-      const isAdmin = params.get('admin') === '1';
-      let showPrices = params.get('precios') !== '0';
+<script>
+/*ENGINE-START*/
+const SE = (function () {
+  const EF_CO2 = 0.20; // kg CO2 / kWh, factor referencial de la red peruana
+  const REGIONS = {
+    lima:   { label: 'Lima / Callao / Costa Central (4.5 HSP)',          hsp: 4.5, logi: 1.00, shape: [1.28,1.30,1.28,1.10,0.85,0.68,0.64,0.70,0.85,1.00,1.15,1.25] },
+    norte:  { label: 'Costa Norte — Piura / Trujillo / Chiclayo (5.4 HSP)', hsp: 5.4, logi: 1.05, shape: [1.08,1.08,1.10,1.06,0.98,0.90,0.92,0.95,0.98,1.00,1.00,1.05] },
+    ica:    { label: 'Sur Chico — Ica / Chincha / Nazca (5.8 HSP)',       hsp: 5.8, logi: 1.04, shape: [1.22,1.20,1.16,1.06,0.92,0.80,0.80,0.86,0.96,1.05,1.12,1.20] },
+    sur:    { label: 'Sur Solar — Arequipa / Moquegua / Tacna (6.2 HSP)',  hsp: 6.2, logi: 1.06, shape: [0.96,0.98,1.02,1.04,1.02,0.98,1.00,1.03,1.05,1.07,1.07,1.02] },
+    sierra: { label: 'Sierra — Cusco / Junín / Cajamarca / Ayacucho (5.5 HSP)', hsp: 5.5, logi: 1.08, shape: [0.86,0.88,0.94,1.02,1.08,1.10,1.12,1.10,1.06,1.04,1.00,0.90] },
+    selva:  { label: 'Selva — San Martín / Ucayali / Huánuco (4.7 HSP)',   hsp: 4.7, logi: 1.12, shape: [0.88,0.88,0.92,0.97,1.02,1.08,1.12,1.14,1.08,1.02,0.96,0.90] }
+  };
+  const PROFILES = {
+    res_noche: { label: 'Residencial — consumo mayormente nocturno', day: 0.35, cover: 45, tariff: 0.72, empresa: false },
+    res_dia:   { label: 'Residencial — teletrabajo / A-C diurno',    day: 0.55, cover: 65, tariff: 0.72, empresa: false },
+    comercio:  { label: 'Comercio u oficina (horario diurno)',       day: 0.85, cover: 90, tariff: 0.68, empresa: true },
+    industria: { label: 'Industria o planta (turnos extendidos)',    day: 0.80, cover: 85, tariff: 0.45, empresa: true }
+  };
+  const ROOFS  = { inclinado: { label: 'Techo inclinado', m2: 2.6 }, plano: { label: 'Techo plano (estructura inclinada)', m2: 4.4 }, suelo: { label: 'Suelo / terreno', m2: 6.0 } };
+  const ORIENT = { norte: { label: 'Norte / plano (óptimo)', f: 1.00 }, eo: { label: 'Este–Oeste', f: 0.95 }, sur: { label: 'Sur', f: 0.90 } };
+  const SHADE  = { none: { label: 'Sin sombras', f: 1.00 }, leve: { label: 'Sombras leves', f: 0.96 }, mod: { label: 'Sombras moderadas', f: 0.90 } };
+  const INV = [3, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150];
+  const HP  = [1, 1.5, 2, 3, 4, 5.5, 7.5, 10, 15, 20, 25, 30, 40];
+  const ENERGY_SHARE = 0.88; // fracción del recibo que es energía (resto: cargos fijos, alumbrado, etc.)
 
-      // Resolve active company from URL query parameters
-      const companyKey = (params.get('c') || 'panelsolar').toLowerCase();
-      let activeCompany = PRESET_COMPANIES[companyKey]
-        ? Object.assign({}, PRESET_COMPANIES[companyKey])
-        : Object.assign({}, PRESET_COMPANIES.panelsolar);
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const normShape = (arr) => { const m = sum(arr) / arr.length; return arr.map((v) => v / m); };
+  const step = (arr, min) => { for (const s of arr) if (s >= min) return s; return arr[arr.length - 1]; };
 
-      if (params.get('empresa')) {
-        activeCompany.name = params.get('empresa').trim();
-        activeCompany.sub = params.get('ciudad') ? params.get('ciudad').trim() : 'Ingeniería Fotovoltaica 24/7';
-      }
-      if (params.get('wa')) {
-        activeCompany.phone = params.get('wa').replace(/[^0-9]/g, '');
-      }
+  function npv(rate, flows) { let s = 0; for (let t = 0; t < flows.length; t++) s += flows[t] / Math.pow(1 + rate, t); return s; }
+  function irr(flows) {
+    let lo = -0.95, hi = 5, fl = npv(lo, flows), fh = npv(hi, flows);
+    if (!isFinite(fl) || !isFinite(fh) || fl * fh > 0) return null;
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2, fm = npv(mid, flows); if (fl * fm <= 0) { hi = mid; fh = fm; } else { lo = mid; fl = fm; } }
+    return (lo + hi) / 2;
+  }
+  function analyze(flows, disc) {
+    const cum = [flows[0]];
+    let payback = flows[0] >= 0 ? 0 : null;
+    for (let t = 1; t < flows.length; t++) {
+      cum.push(cum[t - 1] + flows[t]);
+      if (payback === null && cum[t] >= 0 && cum[t - 1] < 0) payback = (t - 1) + (-cum[t - 1]) / flows[t];
+    }
+    return { cum, payback, npv: npv(disc, flows), irr: irr(flows), total: cum[cum.length - 1], years: flows.length - 1 };
+  }
+  function lcoe(capex, costs, energy, disc) {
+    let c = capex, e = 0;
+    for (let t = 1; t < energy.length; t++) { c += (costs[t] || 0) / Math.pow(1 + disc, t); e += energy[t] / Math.pow(1 + disc, t); }
+    return e > 0 ? c / e : null;
+  }
+  function unitCapexOnGrid(k) { return k <= 3 ? 4200 : k <= 6 ? 3700 : k <= 12 ? 3350 : k <= 30 ? 3000 : k <= 60 ? 2750 : 2550; }
 
-      // Theme setup
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.documentElement.classList.add('dark');
-      }
+  /* ---------- ON-GRID ---------- */
+  function onGrid(i) {
+    const R = REGIONS[i.region] || REGIONS.lima, P = PROFILES[i.profile] || PROFILES.res_noche;
+    const panelKw = i.panelW / 1000, C = Math.max(30, i.kwhMonth) * 12;
+    const pr = 0.80 * (ORIENT[i.orient] || ORIENT.norte).f * (SHADE[i.shade] || SHADE.none).f;
+    const yieldKwp = R.hsp * 365 * pr;
+    const panels = Math.max(2, Math.ceil((i.coverage * C / yieldKwp) / panelKw));
+    const kwp = panels * panelKw, G1 = kwp * yieldKwp;
+    const acKw = INV.find((s) => kwp / s <= 1.25) || INV[INV.length - 1];
+    const unit = i.capexKwp > 0 ? i.capexKwp : unitCapexOnGrid(kwp) * R.logi;
+    const capexGross = kwp * unit, igv = i.empresa ? 1.18 : 1, capex = capexGross / igv, tariff = i.tariff / igv;
+    const daytime = C * P.day * 0.95, N = 25;
+    const om = i.omPct * capex, repl = 0.08 * capex;
+    const flows = [-capex], gen = [0], costs = [0];
+    let sce1 = 0, exp1 = 0;
+    for (let t = 1; t <= N; t++) {
+      const Gt = G1 * Math.pow(1 - i.degr, t - 1), sce = Math.min(Gt, daytime), exp = Math.max(0, Gt - sce);
+      const tar = tariff * Math.pow(1 + i.escal, t - 1);
+      const cost = om + (t === 12 ? repl : 0);
+      flows.push(sce * tar + exp * i.exportVal - cost);
+      gen.push(Gt); costs.push(cost);
+      if (t === 1) { sce1 = sce; exp1 = exp; }
+    }
+    return {
+      mode: 'on', region: R, kwp, panels, panelW: i.panelW, G1, yieldKwp, acKw, dcac: kwp / acKw, unit, capex, capexGross,
+      capexLow: capexGross * 0.92, capexHigh: capexGross * 1.08, area: panels * (ROOFS[i.roof] || ROOFS.inclinado).m2,
+      solarFrac: sce1 / C, exportFrac: G1 > 0 ? exp1 / G1 : 0, co2: G1 * EF_CO2 / 1000,
+      lcoe: lcoe(capex, costs, gen, i.disc), tariffEff: tariff, C, kwhMonth: C / 12, pr, savings1: flows[1],
+      flows, fin: analyze(flows, i.disc), monthlyGen: normShape(R.shape).map((s) => G1 / 12 * s), monthlyDemand: Array(12).fill(C / 12)
+    };
+  }
 
-      const INV_STEPS = [3, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100];
-      const PUMP_HP_STEPS = [1, 1.5, 2, 3, 4, 5.5, 7.5, 10, 15, 20, 25, 30];
-      let activeTab = 'ongrid';
+  /* ---------- OFF-GRID / LITIO ---------- */
+  function offGrid(i) {
+    const R = REGIONS[i.region] || REGIONS.lima, panelKw = i.panelW / 1000, D = i.dailyKwh, N = 20;
+    const panels = Math.max(2, Math.ceil((D / (R.hsp * 0.66)) / panelKw)), kwp = panels * panelKw;
+    const mods = Math.max(1, Math.ceil((D * i.autonomy / 0.9) / 5.12)), batKwh = mods * 5.12;
+    const invKw = step([3, 5, 6, 8, 10, 12, 15, 20], Math.max(kwp * 0.8, D * 0.45));
+    const unitPv = i.capexKwp > 0 ? i.capexKwp : 3200 * R.logi;
+    const capexGross = (kwp * unitPv + mods * 4900 + invKw * 650) * 1.08;
+    const igv = i.empresa ? 1.18 : 1, capex = capexGross / igv, fuelP = i.fuel / igv;
+    const genCapex = (4500 + Math.max(0, D - 8) * 350) / igv, maint = 1900 / igv;
+    const om = i.omPct * 1.2 * capex, battRepl = 0.7 * mods * 4900 / igv;
+    const flows = [-(capex - genCapex)], gen = [0], costs = [0];
+    for (let t = 1; t <= N; t++) {
+      const fuel = D * 0.42 * 365 * fuelP * Math.pow(1 + i.escal, t - 1);
+      const avoidedGen = (t === 8 || t === 16) ? genCapex : 0, cost = om + (t === 16 ? battRepl : 0);
+      flows.push(fuel + maint + avoidedGen - cost);
+      gen.push(D * 365); costs.push(cost);
+    }
+    const genCostKwh = (D * 0.42 * 365 * fuelP + maint) / (D * 365);
+    const annual = kwp * R.hsp * 365 * 0.66;
+    return {
+      mode: 'off', region: R, kwp, panels, panelW: i.panelW, mods, batKwh, invKw, capex, capexGross, capexLow: capexGross * 0.92, capexHigh: capexGross * 1.08,
+      area: panels * 2.6, genCostKwh, lcoe: lcoe(capex - genCapex, costs, gen, i.disc), savings1: flows[1], flows, fin: analyze(flows, i.disc),
+      G1: annual, co2: D * 0.42 * 365 * 2.68 / 1000, monthlyGen: normShape(R.shape).map((s) => annual / 12 * s), monthlyDemand: Array(12).fill(D * 365 / 12), D
+    };
+  }
 
-      const el = (id) => document.getElementById(id);
+  /* ---------- BOMBEO SOLAR ---------- */
+  function pump(i) {
+    const R = REGIONS[i.region] || REGIONS.lima, panelKw = i.panelW / 1000, N = 20;
+    const eHyd = 0.002725 * i.flow * i.head, eElec = eHyd / 0.48;
+    const panels = Math.max(2, Math.ceil((eElec * 1.10 / (R.hsp * 0.80)) / panelKw)), kwp = panels * panelKw;
+    const peakFlow = i.flow / (0.9 * R.hsp), phyd = 0.002725 * peakFlow * i.head;
+    const hp = step(HP, Math.max(0.8, (phyd / 0.60) / 0.746 * 1.15));
+    const unitPv = i.capexKwp > 0 ? i.capexKwp : 3350 * R.logi;
+    const capexGross = kwp * unitPv + hp * 1150 + 2800;
+    const igv = i.empresa ? 1.18 : 1, capex = capexGross / igv, fuelP = i.fuel / igv;
+    const dieselCapex = (4500 + hp * 600) / igv, maint = 1800 / igv;
+    const litersDay = (eHyd / 0.55) * 0.30, om = i.omPct * 1.2 * capex, pumpRepl = (hp * 1150 + 1500) / igv;
+    const flows = [-(capex - dieselCapex)], gen = [0], costs = [0], dem = i.flow * i.days;
+    for (let t = 1; t <= N; t++) {
+      const fuel = litersDay * i.days * fuelP * Math.pow(1 + i.escal, t - 1);
+      const avoided = (t === 8 || t === 16) ? dieselCapex : 0, cost = om + (t === 10 ? pumpRepl : 0);
+      flows.push(fuel + maint + avoided - cost);
+      gen.push(dem); costs.push(cost);
+    }
+    const annualElec = eElec * i.days;
+    return {
+      mode: 'pump', region: R, kwp, panels, panelW: i.panelW, hp, peakFlow, capex, capexGross, capexLow: capexGross * 0.92, capexHigh: capexGross * 1.08,
+      area: panels * 2.6, litersDay, litersYear: litersDay * i.days, costM3Diesel: (litersDay * fuelP * i.days + maint) / dem, lcoeM3: lcoe(capex - dieselCapex, costs, gen, i.disc),
+      savings1: flows[1], flows, fin: analyze(flows, i.disc), G1: kwp * R.hsp * 365 * 0.80, eElecDay: eElec, co2: litersDay * i.days * 2.68 / 1000,
+      monthlyGen: normShape(R.shape).map((s) => kwp * R.hsp * 365 * 0.80 / 12 * s), monthlyDemand: Array(12).fill(annualElec / 12)
+    };
+  }
 
-      function pickStep(arr, minVal) {
-        for (let i = 0; i < arr.length; i++) {
-          if (arr[i] >= minVal) return arr[i];
-        }
-        return arr[arr.length - 1];
-      }
+  function scenarios(mode, inp) {
+    const f = mode === 'on' ? onGrid : mode === 'off' ? offGrid : pump;
+    const mk = (over) => f(Object.assign({}, inp, over)).fin;
+    return [
+      { name: 'Conservador', desc: mode === 'on' ? 'Tarifa sin alza · degradación 0.7 %' : 'Combustible sin alza', fin: mk({ escal: 0, degr: 0.007 }) },
+      { name: 'Base', desc: 'Tus supuestos actuales', fin: mk({}), base: true },
+      { name: 'Optimista', desc: mode === 'on' ? 'Alza de tarifa 6 % anual' : 'Combustible +6 % anual', fin: mk({ escal: 0.06 }) }
+    ];
+  }
+  return { REGIONS, PROFILES, ROOFS, ORIENT, SHADE, ENERGY_SHARE, onGrid, offGrid, pump, scenarios, normShape };
+})();
+/*ENGINE-END*/
+</script>
 
-      function fmtS(val) {
-        return 'S/ ' + Math.round(val).toLocaleString('es-PE');
-      }
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, d) => Number(n).toLocaleString('es-PE', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  const money = (n) => (n < 0 ? '−' : '') + 'S/ ' + fmt(Math.abs(n));
+  const pct = (x, d) => fmt(x * 100, d || 0) + ' %';
+  const yrs = (v, n) => (v === null || v === undefined ? '> ' + (n || 25) + ' años' : fmt(v, 1) + ' años');
+  const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+  const MONTHS = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
-      // Admin URL generator logic
-      function updateAdminLink() {
-        if (!isAdmin) return;
-        const preset = el('admPreset').value;
-        const pMode = el('admPriceMode').value;
-        el('admCustomBox').classList.toggle('hidden', preset !== 'custom');
+  /* ----- Marca y parámetros de URL ----- */
+  const PRESETS = {
+    panelsolar: { name: 'Panel Solar Perú', sub: 'Ate, Lima · Proyectos a nivel nacional', wa: '51941142950', email: 'ventas@panelsolarperu.com' },
+    astrosolar: { name: 'Astro Solar Perú', sub: 'Ate, Lima · Kits y proyectos solares', wa: '51987234469', email: 'ventas@astrosolarperu.com' },
+    solarix:    { name: 'Solarix Perú', sub: 'Miraflores, Lima · Proyectos solares', wa: '51908931566', email: 'ventas@solarixperu.pe' }
+  };
+  const Q = new URLSearchParams(location.search);
+  const isAdmin = Q.get('admin') === '1';
+  let showPrices = Q.get('precios') !== '0';
+  const clean = (s, n) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n);
+  const digits = (s) => String(s || '').replace(/\D/g, '').slice(0, 15);
+  const okMail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s || '');
+  const hex = (s) => (/^[0-9a-f]{6}$/i.test(s || '') ? s.toLowerCase() : '');
 
-        const base = window.location.origin + window.location.pathname;
-        const q = new URLSearchParams();
-        if (preset === 'custom') {
-          const cName = (el('admCustomName').value || 'Empresa Solar').trim();
-          const cWa = (el('admCustomWa').value || '51999999999').replace(/[^0-9]/g, '');
-          q.set('empresa', cName);
-          q.set('wa', cWa);
-          activeCompany = { name: cName, sub: 'Ingeniería Fotovoltaica 24/7', phone: cWa };
-        } else {
-          q.set('c', preset);
-          activeCompany = Object.assign({}, PRESET_COMPANIES[preset]);
-        }
-        if (pMode === '0') q.set('precios', '0');
-        showPrices = pMode !== '0';
+  let brand = { name: 'Dimensionador Solar', sub: 'Pre-dimensionamiento fotovoltaico en Perú', wa: '', email: '', preset: false };
+  const ck = (Q.get('c') || '').toLowerCase();
+  if (PRESETS[ck]) brand = Object.assign({ preset: true }, PRESETS[ck]);
+  if (Q.get('empresa')) brand = { name: clean(Q.get('empresa'), 60), sub: clean(Q.get('ciudad'), 80) || 'Ingeniería fotovoltaica', wa: digits(Q.get('wa')), email: okMail(Q.get('mail')) ? Q.get('mail') : '', preset: true };
+  const overrideCapex = parseFloat(Q.get('capex')) || 0;
+  const overridePanel = parseFloat(Q.get('w')) || 0;
+  const color = hex(Q.get('color'));
+  if (color) {
+    const r = parseInt(color.slice(0, 2), 16), g = parseInt(color.slice(2, 4), 16), b = parseInt(color.slice(4, 6), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    document.documentElement.style.setProperty('--primary', '#' + color);
+    document.documentElement.style.setProperty('--primary-fg', lum > 0.62 ? '#0b1120' : '#ffffff');
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#' + color);
+  }
+  if (Q.get('tema') === 'oscuro') document.documentElement.classList.add('dark');
 
-        const finalUrl = `${base}?${q.toString()}`;
-        el('admGeneratedUrl').value = finalUrl;
-        el('admOpenBtn').href = finalUrl;
-      }
+  /* ----- Poblado de selects ----- */
+  const fill = (id, obj) => { $(id).innerHTML = ''; Object.keys(obj).forEach((k) => { const o = document.createElement('option'); o.value = k; o.textContent = obj[k].label; $(id).appendChild(o); }); };
+  fill('region', SE.REGIONS); fill('profile', SE.PROFILES); fill('roof', SE.ROOFS); fill('orient', SE.ORIENT); fill('shade', SE.SHADE);
+  if (overridePanel >= 300 && overridePanel <= 800) $('panelW').value = overridePanel;
+  if (overrideCapex > 0) $('capexOv').value = overrideCapex;
 
-      if (isAdmin) {
-        el('adminPanel').classList.remove('hidden');
-        ['admPreset', 'admPriceMode', 'admCustomName', 'admCustomWa'].forEach((id) => {
-          el(id).addEventListener('input', () => { updateAdminLink(); renderAll(); });
-          el(id).addEventListener('change', () => { updateAdminLink(); renderAll(); });
-        });
-        el('admCopyBtn').addEventListener('click', () => {
-          navigator.clipboard.writeText(el('admGeneratedUrl').value);
-          el('admCopyBtn').textContent = '¡Enlace copiado!';
-          setTimeout(() => { el('admCopyBtn').textContent = 'Copiar enlace para cliente'; }, 1800);
-        });
-        updateAdminLink();
-      }
+  let tab = 'on', last = null, lastMsg = '';
 
-      function calculate() {
-        const parts = el('regionSelect').value.split('|');
-        const hsp = parseFloat(parts[0]);
-        const regionLabel = parts[1];
-        const panelKw = 0.585;
+  /* ----- Sincronización slider <-> número ----- */
+  function link(rid, nid, after) {
+    $(rid).addEventListener('input', () => { $(nid).value = $(rid).value; after(); });
+    $(nid).addEventListener('input', () => { $(rid).value = $(nid).value; after(); });
+  }
+  const render = () => { compute(); };
+  link('consR', 'cons', render); link('covR', 'cov', render); link('dayR', 'day', render); link('flowR', 'flow', render); link('headR', 'head', render);
+  ['region', 'tariff', 'roof', 'orient', 'shade', 'empresa', 'empresaOff', 'empresaPump', 'auto', 'days', 'panelW', 'capexOv', 'escal', 'degr', 'disc', 'om', 'expv', 'fuel', 'cName', 'cWhen']
+    .forEach((id) => { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
 
-        if (activeTab === 'ongrid') {
-          const bill = parseFloat(el('inBill').value);
-          const tariff = parseFloat(el('tariffType').value);
-          el('lblBill').textContent = `${fmtS(bill)} / mes`;
+  function applyProfile() {
+    const P = SE.PROFILES[$('profile').value];
+    $('tariff').value = P.tariff; $('cov').value = P.cover; $('covR').value = P.cover; $('empresa').checked = P.empresa;
+  }
+  $('profile').addEventListener('change', () => { applyProfile(); render(); });
 
-          const monthlyKwh = bill / tariff;
-          const reqKwp = (monthlyKwh * 0.90) / (30 * hsp * 0.80);
-          const panels = Math.max(2, Math.ceil(reqKwp / panelKw));
-          const kwp = panels * panelKw;
-          const invKw = pickStep(INV_STEPS, kwp * 0.85);
-          const area = Math.round(panels * 2.6);
+  $('unit').addEventListener('change', () => {
+    const toKwh = $('unit').value === 'kwh', t = num('tariff', 0.72), cur = num('cons', 1000);
+    const v = toKwh ? cur * SE.ENERGY_SHARE / t : cur * t / SE.ENERGY_SHARE;
+    $('consR').min = toKwh ? 100 : 150; $('consR').max = toKwh ? 25000 : 20000;
+    const r = Math.round(v / 50) * 50 || 50;
+    $('cons').value = r; $('consR').value = r;
+    $('consLbl').textContent = toKwh ? 'Energía mensual' : 'Recibo mensual';
+    render();
+  });
+  document.querySelectorAll('[data-bill]').forEach((b) => b.addEventListener('click', () => {
+    $('profile').value = b.dataset.prof; applyProfile();
+    $('unit').value = 'sol'; $('consR').min = 150; $('consR').max = 20000; $('consLbl').textContent = 'Recibo mensual';
+    $('cons').value = b.dataset.bill; $('consR').value = b.dataset.bill; render();
+  }));
+  document.querySelectorAll('[data-kwh]').forEach((b) => b.addEventListener('click', () => { $('day').value = b.dataset.kwh; $('dayR').value = b.dataset.kwh; render(); }));
+  document.querySelectorAll('[data-pump]').forEach((b) => b.addEventListener('click', () => {
+    const p = b.dataset.pump.split('|'); $('flow').value = p[0]; $('flowR').value = p[0]; $('head').value = p[1]; $('headR').value = p[1]; render();
+  }));
 
-          const unitCost = kwp > 15 ? 3150 : kwp > 8 ? 3380 : 3650;
-          const capexMid = kwp * unitCost;
-          const annualGen = kwp * hsp * 365 * 0.80;
-          const cover = Math.min(0.93, annualGen / (monthlyKwh * 12));
+  /* ----- Pestañas ----- */
+  function setTab(t) {
+    tab = t;
+    [['on', 'tabOn'], ['off', 'tabOff'], ['pump', 'tabPump']].forEach((p) => $(p[1]).setAttribute('aria-selected', String(p[0] === t)));
+    $('gOn').classList.toggle('hidden', t !== 'on'); $('gOff').classList.toggle('hidden', t !== 'off'); $('gPump').classList.toggle('hidden', t !== 'pump');
+    $('fExp').classList.toggle('hidden', t !== 'on'); $('fFuel').classList.toggle('hidden', t === 'on');
+    $('badge').textContent = t === 'on' ? 'On-Grid' : t === 'off' ? 'Off-Grid · Litio 48 V' : 'Bombeo solar';
+    render();
+  }
+  $('tabOn').addEventListener('click', () => setTab('on')); $('tabOff').addEventListener('click', () => setTab('off')); $('tabPump').addEventListener('click', () => setTab('pump'));
 
-          const baseSeries = [0];
-          const solarSeries = [capexMid];
-          let payback = null;
-          for (let y = 1; y <= 10; y++) {
-            const inf = Math.pow(1.035, y - 1);
-            const yrGrid = bill * 12 * inf;
-            const yrSol = yrGrid * (1 - cover) + capexMid * 0.01;
-            const bNext = baseSeries[y - 1] + yrGrid;
-            const sNext = solarSeries[y - 1] + yrSol;
-            if (payback === null && sNext <= bNext) {
-              const prevGap = solarSeries[y - 1] - baseSeries[y - 1];
-              const gain = (bNext - baseSeries[y - 1]) - (sNext - solarSeries[y - 1]);
-              payback = (y - 1) + prevGap / Math.max(1, gain);
-            }
-            baseSeries.push(bNext);
-            solarSeries.push(sNext);
-          }
-          const pb = payback || 5.2;
-          const netSave = baseSeries[10] - solarSeries[10];
+  /* ----- Cálculo + render ----- */
+  function inputs() {
+    const base = { region: $('region').value, panelW: num('panelW', 585), capexKwp: num('capexOv', 0), escal: num('escal', 3) / 100, degr: num('degr', 0.45) / 100, disc: num('disc', 10) / 100, omPct: num('om', 1) / 100 };
+    if (tab === 'on') {
+      const t = num('tariff', 0.72), v = num('cons', 1000);
+      return Object.assign(base, { profile: $('profile').value, tariff: t, kwhMonth: $('unit').value === 'kwh' ? v : v * SE.ENERGY_SHARE / t, coverage: Math.min(1, Math.max(0.2, num('cov', 45) / 100)),
+        roof: $('roof').value, orient: $('orient').value, shade: $('shade').value, empresa: $('empresa').checked, exportVal: num('expv', 0.2) });
+    }
+    if (tab === 'off') return Object.assign(base, { dailyKwh: num('day', 9.5), autonomy: parseFloat($('auto').value), empresa: $('empresaOff').checked, fuel: num('fuel', 4.5) });
+    return Object.assign(base, { flow: num('flow', 65), head: num('head', 45), days: parseInt($('days').value, 10), empresa: $('empresaPump').checked, fuel: num('fuel', 4.5) });
+  }
 
-          return {
-            modeTitle: 'Sistema On-Grid Conectado a Red',
-            regionLabel,
-            hsp,
-            panels,
-            kwp,
-            eq2Label: 'Inversor On-Grid',
-            eq2Val: `${invKw} kW`,
-            eq2Sub: 'MPPT Dual · App Wi-Fi',
-            eq3Label: 'Área requerida',
-            eq3Val: `~${area} m²`,
-            eq3Sub: 'Estructura aluminio',
-            finLabel: 'Retorno (Payback)',
-            finVal: `${pb.toFixed(1)} años`,
-            finSub: 'Vida útil: 25+ años',
-            capexLow: capexMid * 0.94,
-            capexHigh: capexMid * 1.06,
-            highlightText: `Ahorro neto 10 años: ${fmtS(netSave)}`,
-            chartTitle: 'Gasto eléctrico acumulado a 10 años: Sin Solar vs. Con Sistema Solar',
-            seriesAName: 'Gasto en recibo eléctrico actual',
-            seriesBName: 'Sistema Solar + recibo residual',
-            seriesA: baseSeries,
-            seriesB: solarSeries,
-            paybackYr: pb,
-            summaryLine: `On-Grid ${kwp.toFixed(2)} kWp (${panels} paneles 585W + Inversor ${invKw} kW) | Recibo actual: ${fmtS(bill)}/mes`
-          };
-        }
+  function kpiHtml(k, n, s, hero) { return '<div class="kpi' + (hero ? ' hero' : '') + '"><div class="k">' + k + '</div><div class="n mono">' + n + '</div><div class="s">' + s + '</div></div>'; }
+  function row(th, td, sub) { return '<tr><th scope="row">' + th + '</th><td><b>' + td + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</td></tr>'; }
 
-        if (activeTab === 'hybrid') {
-          const dailyKwh = parseFloat(el('inDailyKwh').value);
-          const autoFactor = parseFloat(el('autonomyType').value);
-          el('lblDailyKwh').textContent = `${dailyKwh.toFixed(1)} kWh / día`;
+  function compute() {
+    const inp = inputs();
+    $('consOut').textContent = $('unit').value === 'kwh' ? fmt(num('cons', 0)) + ' kWh/mes' : money(num('cons', 0)) + '/mes';
+    $('covOut').textContent = num('cov', 0) + ' %'; $('dayOut').textContent = fmt(num('day', 0), 1) + ' kWh/día';
+    $('flowOut').textContent = fmt(num('flow', 0)) + ' m³/día'; $('headOut').textContent = fmt(num('head', 0)) + ' m';
+    const res = tab === 'on' ? SE.onGrid(inp) : tab === 'off' ? SE.offGrid(inp) : SE.pump(inp);
+    const sc = SE.scenarios(tab, inp);
+    last = { res, sc, inp };
+    const f = res.fin, ref = tab === 'on' ? 'vs. no instalar paneles' : tab === 'off' ? 'vs. grupo electrógeno' : 'vs. motobomba diésel';
+    const years = f.years;
+    $('kpis').innerHTML =
+      kpiHtml('Ahorro neto año 1', money(res.savings1), ref, true) +
+      kpiHtml('Retorno de inversión', yrs(f.payback, years), 'recuperas lo invertido') +
+      kpiHtml('TIR a ' + years + ' años', f.irr === null ? '—' : pct(f.irr, 1), 'rentabilidad anual') +
+      kpiHtml('VAN a ' + years + ' años', money(f.npv), 'tasa ' + fmt(inp.disc * 100, 1) + ' %');
+    $('capexBox').innerHTML = showPrices
+      ? '<b>Inversión referencial llave en mano:</b> <span class="mono">' + money(res.capexLow) + ' – ' + money(res.capexHigh) + '</span> (IGV incluido)' + (inp.empresa ? ' · evaluada sin IGV: <span class="mono">' + money(res.capex) + '</span>' : '')
+      : '<b>Inversión:</b> envía esta ficha por WhatsApp y recibe tu cotización con stock y precios vigentes.';
+    $('cashTitle').textContent = 'Flujo de caja acumulado a ' + years + ' años';
+    $('cashSub').textContent = (tab === 'on' ? 'incluye cambio de inversor (año 12)' : tab === 'off' ? 'incluye recambio de baterías (año 16)' : 'incluye recambio de bomba (año 10)');
+    $('monTitle').textContent = tab === 'on' ? 'Producción solar mensual vs. consumo' : tab === 'off' ? 'Producción solar mensual vs. demanda' : 'Producción solar mensual vs. energía de bombeo';
+    $('monLegend').textContent = tab === 'on' ? 'Consumo mensual' : 'Demanda mensual';
 
-          const reqKwp = (dailyKwh * 1.15) / (hsp * 0.76);
-          const panels = Math.max(2, Math.ceil(reqKwp / panelKw));
-          const kwp = panels * panelKw;
+    let rows = '';
+    rows += row('Campo fotovoltaico', res.panels + ' × ' + res.panelW + ' Wp', fmt(res.kwp, 2) + ' kWp instalados');
+    rows += row('Producción solar año 1', fmt(res.G1) + ' kWh', tab === 'on' ? fmt(res.yieldKwp) + ' kWh/kWp·año (PR ' + fmt(res.pr, 2) + ')' : 'zona ' + fmt(res.region.hsp, 1) + ' HSP');
+    if (tab === 'on') {
+      rows += row('Inversor On-Grid', res.acKw + ' kW', 'relación DC/AC ' + fmt(res.dcac, 2));
+      rows += row('Cobertura real del consumo', pct(res.solarFrac), 'autoconsumo directo en horas de sol');
+      rows += row('Excedentes inyectados', pct(res.exportFrac) + ' de la generación', 'valorizados a S/ ' + fmt(inp.exportVal, 2) + ' por kWh');
+      rows += row('Costo de la energía solar', 'S/ ' + fmt(res.lcoe, 2) + ' por kWh', 'vs. S/ ' + fmt(res.tariffEff, 2) + ' por kWh de la red');
+    } else if (tab === 'off') {
+      rows += row('Banco de litio LiFePO₄ 48 V', fmt(res.batKwh, 1) + ' kWh', res.mods + ' módulos de 5.12 kWh');
+      rows += row('Inversor híbrido', res.invKw + ' kW', 'MPPT y cargador integrados');
+      rows += row('Costo de la energía solar', 'S/ ' + fmt(res.lcoe, 2) + ' por kWh', 'vs. S/ ' + fmt(res.genCostKwh, 2) + ' por kWh del generador');
+    } else {
+      rows += row('Bomba solar + variador', fmt(res.hp, 1) + ' HP', 'caudal pico ≈ ' + fmt(res.peakFlow, 1) + ' m³/h');
+      rows += row('Combustible diésel evitado', fmt(res.litersYear) + ' L/año', fmt(res.litersDay, 1) + ' L por día de riego');
+      rows += row('Costo del agua bombeada', 'S/ ' + fmt(res.lcoeM3, 3) + ' por m³', 'vs. S/ ' + fmt(res.costM3Diesel, 3) + ' por m³ con diésel');
+    }
+    rows += row('Superficie requerida', '≈ ' + fmt(res.area) + ' m²', tab === 'on' ? SE.ROOFS[inp.roof].label : 'montaje en suelo o techo');
+    rows += row('CO₂ evitado', fmt(res.co2, 1) + ' t por año', 'estimación referencial');
+    $('spec').innerHTML = rows;
 
-          const reqBatKwh = (dailyKwh * autoFactor) / 0.85;
-          const batModules = Math.max(1, Math.ceil(reqBatKwh / 5.12));
-          const totalBatKwh = batModules * 5.12;
-          const invKw = pickStep([3, 5, 6, 8, 10, 12, 15, 20], Math.max(kwp * 0.8, dailyKwh * 0.45));
-          const area = Math.round(panels * 2.6);
+    $('scen').innerHTML = sc.map((s) => '<div class="' + (s.base ? 'base' : '') + '"><div class="t">' + s.name + '</div><div class="d">' + s.desc + '</div>' +
+      '<div class="r"><span class="muted">Retorno</span><b class="mono">' + yrs(s.fin.payback, years) + '</b></div>' +
+      '<div class="r"><span class="muted">TIR</span><b class="mono">' + (s.fin.irr === null ? '—' : pct(s.fin.irr, 1)) + '</b></div>' +
+      '<div class="r"><span class="muted">VAN</span><b class="mono">' + money(s.fin.npv) + '</b></div></div>').join('');
 
-          const capexMid = kwp * 3200 + batModules * 4900 + invKw * 650;
-          const genLitersDay = Math.max(1.8, dailyKwh * 0.42);
-          const genMonthlyCost = genLitersDay * 4.45 * 30 + 140;
+    const A = [];
+    A.push('Radiación de la zona: ' + fmt(res.region.hsp, 1) + ' horas sol pico por día (promedio anual) y desempeño global PR de ' + fmt(tab === 'on' ? res.pr : tab === 'off' ? 0.66 : 0.80, 2) + '.');
+    A.push('Paneles de ' + res.panelW + ' Wp con degradación de ' + fmt(inp.degr * 100, 2) + ' % anual; operación y mantenimiento de ' + fmt(inp.omPct * 100, 1) + ' % de la inversión por año.');
+    A.push((tab === 'on' ? 'Tarifa' : 'Combustible') + ' con alza de ' + fmt(inp.escal * 100, 1) + ' % anual y tasa de descuento de ' + fmt(inp.disc * 100, 1) + ' %.');
+    if (tab === 'on') {
+      A.push('Solo se ahorra la parte de energía del recibo (' + fmt(SE.ENERGY_SHARE * 100) + ' %); cargo fijo y alumbrado público se mantienen. Perfil: ' + SE.PROFILES[inp.profile].label.toLowerCase() + ' (' + fmt(SE.PROFILES[inp.profile].day * 100) + ' % del consumo en horas de sol).');
+      A.push('La energía no consumida al instante se trata como excedente a S/ ' + fmt(inp.exportVal, 2) + ' por kWh (puede ser 0 si no se permite inyectar).');
+    } else if (tab === 'off') A.push('Generador de referencia: 0.42 L por kWh, mantenimiento anual de S/ 1,900 y recambio cada 8 años; batería con 90 % de profundidad de descarga.');
+    else A.push('Eficiencia hidráulica total solar de 48 % y motobomba diésel de 55 % con motor de 0.30 L por kWh en el eje; ' + inp.days + ' días de riego al año.');
+    A.push(inp.empresa ? 'Evaluación sin IGV (empresa con crédito fiscal).' : 'Evaluación con IGV incluido (usuario final).');
+    $('assump').innerHTML = A.map((t) => '<li>' + t + '</li>').join('');
 
-          const baseSeries = [4500];
-          const solarSeries = [capexMid];
-          let payback = null;
-          for (let y = 1; y <= 10; y++) {
-            const bNext = baseSeries[y - 1] + genMonthlyCost * 12 * Math.pow(1.03, y - 1);
-            const sNext = solarSeries[y - 1] + capexMid * 0.012;
-            if (payback === null && sNext <= bNext) {
-              const prevGap = solarSeries[y - 1] - baseSeries[y - 1];
-              const gain = (bNext - baseSeries[y - 1]) - (sNext - solarSeries[y - 1]);
-              payback = (y - 1) + prevGap / Math.max(1, gain);
-            }
-            baseSeries.push(bNext);
-            solarSeries.push(sNext);
-          }
-          const pb = payback || 4.5;
-          const netSave = baseSeries[10] - solarSeries[10];
+    drawCash(res); drawMonthly(res);
+    buildContact(res, inp);
+  }
 
-          return {
-            modeTitle: 'Sistema Off-Grid / Híbrido Litio 48 V',
-            regionLabel,
-            hsp,
-            panels,
-            kwp,
-            eq2Label: 'Banco Litio LiFePO₄',
-            eq2Val: `${totalBatKwh.toFixed(1)} kWh`,
-            eq2Sub: `${batModules}× 48V 100Ah (6000 ciclos)`,
-            eq3Label: 'Inversor Híbrido',
-            eq3Val: `${invKw} kW · ~${area} m²`,
-            eq3Sub: 'MPPT puro integrado',
-            finLabel: 'Retorno vs. Grupo',
-            finVal: `${pb.toFixed(1)} años`,
-            finSub: 'Energía 24 h silenciosa',
-            capexLow: capexMid * 0.93,
-            capexHigh: capexMid * 1.07,
-            highlightText: `Ahorro vs. generador (10 a.): ${fmtS(Math.max(0, netSave))}`,
-            chartTitle: 'Costo acumulado 10 años: Grupo Electrógeno vs. Solar + Litio 48 V',
-            seriesAName: 'Grupo electrógeno (combustible + mant.)',
-            seriesBName: 'Sistema Solar + Banco Litio LiFePO₄',
-            seriesA: baseSeries,
-            seriesB: solarSeries,
-            paybackYr: pb,
-            summaryLine: `Off-Grid/Híbrido ${kwp.toFixed(2)} kWp (${panels} paneles 585W + Litio ${totalBatKwh.toFixed(1)} kWh + Inv. ${invKw} kW) | Consumo: ${dailyKwh} kWh/día`
-          };
-        }
+  /* ----- Gráficos ----- */
+  function niceStep(r) { const p = Math.pow(10, Math.floor(Math.log10(r))), f = r / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+  const kfmt = (v) => (v === 0 ? 'S/ 0' : (v < 0 ? '−' : '') + 'S/ ' + fmt(Math.abs(v) / 1000, Math.abs(v) < 10000 && Math.abs(v) % 1000 ? 1 : 0) + 'k');
+  let cashGeom = null;
 
-        // Mode 3: Solar Agricultural Pumping
-        const flowM3 = parseFloat(el('inFlow').value);
-        const headM = parseFloat(el('inHead').value);
-        el('lblFlow').textContent = `${flowM3} m³ / día`;
-        el('lblHead').textContent = `${headM} m`;
+  function drawCash(res) {
+    const box = $('cashBox'), svg = $('cashSvg'), w = Math.max(280, Math.floor(box.clientWidth || 640)), h = w < 460 ? 240 : 270;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); svg.setAttribute('height', h);
+    const cum = res.fin.cum, N = cum.length - 1, L = 58, Rr = 14, T = 14, B = 30, pw = w - L - Rr, ph = h - T - B;
+    let lo = Math.min(0, Math.min.apply(null, cum)), hi = Math.max(0, Math.max.apply(null, cum));
+    const st = niceStep((hi - lo) / 4 || 1); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+    const xA = (t) => L + (t / N) * pw, yA = (v) => T + (1 - (v - lo) / (hi - lo)) * ph, y0 = yA(0);
+    let g = '';
+    for (let v = lo; v <= hi + st / 2; v += st) { const y = yA(v); g += '<line x1="' + L + '" x2="' + (w - Rr) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 7) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="var(--muted)">' + kfmt(v) + '</text>'; }
+    (w < 460 ? [0, 10, 20] : [0, 5, 10, 15, 20, 25]).filter((t) => t <= N).forEach((t) => { g += '<text x="' + xA(t) + '" y="' + (h - 8) + '" text-anchor="' + (t === N ? 'end' : 'middle') + '" font-size="12" fill="var(--muted)">' + (t === 0 ? 'Inicio' : 'Año ' + t) + '</text>'; });
+    g += '<line x1="' + L + '" x2="' + (w - Rr) + '" y1="' + y0 + '" y2="' + y0 + '" stroke="var(--line2)" stroke-width="1.5"/>';
+    const pts = cum.map((v, t) => xA(t).toFixed(1) + ',' + yA(v).toFixed(1));
+    g += '<path d="M' + xA(0) + ',' + y0 + ' L' + pts.join(' L') + ' L' + xA(N) + ',' + y0 + ' Z" fill="var(--primary)" fill-opacity=".10"/>';
+    g += '<path d="M' + pts.join(' L') + '" fill="none" stroke="var(--primary)" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (res.fin.payback !== null && res.fin.payback > 0 && res.fin.payback <= N) {
+      const px = xA(res.fin.payback), late = px > w * 0.62;
+      g += '<circle cx="' + px + '" cy="' + y0 + '" r="9" fill="var(--good)" fill-opacity=".2"/><circle cx="' + px + '" cy="' + y0 + '" r="5" fill="var(--good)" stroke="var(--surface)" stroke-width="2"/>' +
+        '<text x="' + (px + (late ? -10 : 10)) + '" y="' + (late ? y0 - 12 : y0 + 20) + '" text-anchor="' + (late ? 'end' : 'start') + '" font-size="12" font-weight="700" fill="var(--good)">Retorno ' + fmt(res.fin.payback, 1) + ' años</text>';
+    }
+    g += '<g id="cHover" visibility="hidden"><line id="cLine" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--muted)" stroke-dasharray="3 3"/><circle id="cDot" r="5" fill="var(--primary)" stroke="var(--surface)" stroke-width="2"/>' +
+      '<g id="cTip"><rect id="cTipR" rx="6" height="24" fill="var(--surface)" stroke="var(--line2)"/><text id="cTipT" font-size="12" font-weight="700" fill="var(--text)" y="16"></text></g></g>';
+    svg.innerHTML = g;
+    cashGeom = { L: L, pw: pw, N: N, xA: xA, yA: yA, cum: cum, w: w, T: T };
+  }
+  (function () {
+    const svg = $('cashSvg');
+    function move(e) {
+      if (!cashGeom) return;
+      const r = svg.getBoundingClientRect(), scale = cashGeom.w / r.width, x = (e.clientX - r.left) * scale;
+      const t = Math.max(0, Math.min(cashGeom.N, Math.round(((x - cashGeom.L) / cashGeom.pw) * cashGeom.N)));
+      const px = cashGeom.xA(t), py = cashGeom.yA(cashGeom.cum[t]), txt = (t === 0 ? 'Inversión inicial: ' : 'Año ' + t + ': ') + money(cashGeom.cum[t]);
+      const hv = svg.querySelector('#cHover'); if (!hv) return; hv.setAttribute('visibility', 'visible');
+      const ln = svg.querySelector('#cLine'); ln.setAttribute('x1', px); ln.setAttribute('x2', px);
+      const dt = svg.querySelector('#cDot'); dt.setAttribute('cx', px); dt.setAttribute('cy', py);
+      const tt = svg.querySelector('#cTipT'), tr = svg.querySelector('#cTipR'); tt.textContent = txt;
+      const tw = tt.getComputedTextLength() + 16; let tx = px + 10; if (tx + tw > cashGeom.w - 4) tx = px - tw - 10; if (tx < 4) tx = 4;
+      let ty = Math.max(cashGeom.T + 2, py - 34); tr.setAttribute('x', tx); tr.setAttribute('y', ty); tr.setAttribute('width', tw); tt.setAttribute('x', tx + 8); tt.setAttribute('y', ty + 16);
+    }
+    svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
+    svg.addEventListener('pointerleave', () => { const hv = svg.querySelector('#cHover'); if (hv) hv.setAttribute('visibility', 'hidden'); });
+  })();
 
-        const eHyd = 0.002725 * flowM3 * headM;
-        const eElec = eHyd / 0.48;
-        const reqKwp = (eElec * 1.20) / (hsp * 0.80);
-        const panels = Math.max(2, Math.ceil(reqKwp / panelKw));
-        const kwp = panels * panelKw;
+  function drawMonthly(res) {
+    const box = $('monBox'), svg = $('monSvg'), w = Math.max(280, Math.floor(box.clientWidth || 640)), h = 200;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); svg.setAttribute('height', h);
+    const L = 58, Rr = 12, T = 12, B = 28, pw = w - L - Rr, ph = h - T - B;
+    const mx = Math.max(Math.max.apply(null, res.monthlyGen), res.monthlyDemand[0]) * 1.12, st = niceStep(mx / 4), top = Math.ceil(mx / st) * st;
+    const yA = (v) => T + (1 - v / top) * ph, bw = pw / 12;
+    let g = '';
+    for (let v = 0; v <= top + 1; v += st) { const y = yA(v); g += '<line x1="' + L + '" x2="' + (w - Rr) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (L - 7) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="var(--muted)">' + fmt(v) + '</text>'; }
+    res.monthlyGen.forEach((v, m) => {
+      const x = L + m * bw + bw * 0.16, y = yA(v);
+      g += '<rect x="' + x + '" y="' + y + '" width="' + (bw * 0.68) + '" height="' + (T + ph - y) + '" rx="3" fill="var(--primary)" fill-opacity=".85"><title>' + MONTHS[m] + ': ' + fmt(v) + ' kWh</title></rect>';
+      g += '<text x="' + (L + m * bw + bw / 2) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="12" fill="var(--muted)">' + MONTHS[m] + '</text>';
+    });
+    const dy = yA(res.monthlyDemand[0]);
+    g += '<line x1="' + L + '" x2="' + (w - Rr) + '" y1="' + dy + '" y2="' + dy + '" stroke="var(--warn)" stroke-width="2.2" stroke-dasharray="6 4"/>';
+    g += '<text x="' + (L - 7) + '" y="' + (T - 2 + 0) + '" text-anchor="end" font-size="12" fill="var(--muted)"></text>';
+    svg.innerHTML = g;
+  }
 
-        const peakFlowH = flowM3 / (0.85 * hsp);
-        const shaftKw = (9.81 * (peakFlowH / 3600) * headM) / 0.52;
-        const pumpHp = pickStep(PUMP_HP_STEPS, Math.max(0.8, (shaftKw / 0.746) * 1.15));
-        const area = Math.round(panels * 2.6);
+  /* ----- Contacto / CTA ----- */
+  function buildContact(res, inp) {
+    const name = clean($('cName').value, 60) || 'Cliente web', when = $('cWhen').value, lines = [];
+    lines.push('Hola ' + brand.name + ', hice un pre-dimensionamiento en su calculadora solar:');
+    lines.push('• Cliente: ' + name);
+    lines.push('• Zona: ' + res.region.label.replace(/ \(.*\)$/, '') + ' (' + fmt(res.region.hsp, 1) + ' HSP)');
+    if (tab === 'on') { lines.push('• Tipo: On-Grid, consumo ≈ ' + fmt(res.kwhMonth) + ' kWh/mes (' + SE.PROFILES[inp.profile].label.split(' — ')[0].toLowerCase() + ')'); }
+    else if (tab === 'off') lines.push('• Tipo: Off-Grid con litio, demanda ≈ ' + fmt(res.D, 1) + ' kWh/día, banco ' + fmt(res.batKwh, 1) + ' kWh');
+    else lines.push('• Tipo: Bombeo solar, ' + fmt(inp.flow) + ' m³/día a ADT ' + fmt(inp.head) + ' m, bomba ≈ ' + fmt(res.hp, 1) + ' HP');
+    lines.push('• Campo FV: ' + res.panels + ' × ' + res.panelW + ' Wp = ' + fmt(res.kwp, 2) + ' kWp');
+    lines.push('• Ahorro año 1 ≈ ' + money(res.savings1) + ' · retorno ≈ ' + yrs(res.fin.payback, res.fin.years));
+    lines.push('• Plazo: ' + when);
+    lines.push('Solicito cotización formal y visita técnica.');
+    lastMsg = lines.join('\n');
+    $('waPrev').textContent = lastMsg;
+    let href = '', label = '', hint = '';
+    if (brand.wa) { href = 'https://wa.me/' + brand.wa + '?text=' + encodeURIComponent(lastMsg); label = 'Enviar ficha técnica por WhatsApp →'; hint = 'Respuesta directa de ingeniería'; }
+    else if (brand.email) { href = 'mailto:' + brand.email + '?subject=' + encodeURIComponent('Solicitud de cotización solar — ' + name) + '&body=' + encodeURIComponent(lastMsg); label = 'Enviar ficha técnica por correo →'; }
+    else { href = '#'; label = 'Copiar resumen para enviar →'; }
+    [$('cta'), $('ctaM')].forEach((a) => { a.href = href; a.textContent = label; if (!/^http|^mailto/.test(href)) a.removeAttribute('target'); else a.setAttribute('target', '_blank'); });
+    $('leadHint').textContent = hint;
+    // impresión
+    const d = new Date(), ds = d.toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
+    const code = (brand.name.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'SOL').toUpperCase() + '-' + d.toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(Math.round(res.kwp * 100)).padStart(4, '0');
+    $('pFolio').textContent = 'Folio ' + code; $('pDate').textContent = ds;
+    $('pInputs').textContent = 'Cliente: ' + name + ' · Zona: ' + res.region.label.replace(/ \(.*\)$/, '') + ' · ' + lines[2 + 0 + 1].replace('• ', '');
+  }
+  const copy = () => { navigator.clipboard && navigator.clipboard.writeText(lastMsg); $('btnCopy').textContent = '¡Copiado!'; setTimeout(() => { $('btnCopy').textContent = 'Copiar resumen'; }, 1600); };
+  $('btnCopy').addEventListener('click', copy);
+  [$('cta'), $('ctaM')].forEach((a) => a.addEventListener('click', (e) => { if (a.getAttribute('href') === '#') { e.preventDefault(); copy(); } }));
+  $('btnTheme').addEventListener('click', () => { document.documentElement.classList.toggle('dark'); compute(); });
+  $('btnPrint').addEventListener('click', () => { compute(); window.print(); });
 
-        const capexMid = kwp * 3350 + pumpHp * 1150 + 2800;
-        const dieselLitersDay = Math.max(2.2, eElec * 0.34);
-        const annualDieselCost = dieselLitersDay * 4.38 * 310 + 1400;
+  /* ----- Marca en pantalla ----- */
+  function applyBrand() {
+    $('brandName').textContent = brand.name; $('brandSub').textContent = brand.sub; $('logo').textContent = (brand.name.trim()[0] || 'S').toUpperCase();
+    document.title = brand.name + ' — Dimensionador solar';
+    if (brand.preset && Q.get('demo') !== '0') { const n = $('demoNote'); n.textContent = 'Demostración preparada para ' + brand.name + '. Los datos de contacto corresponden a canales públicos de la empresa; los precios y marcas definitivos los confirma su equipo comercial.'; n.classList.remove('hidden'); }
+  }
 
-        const baseSeries = [5200];
-        const solarSeries = [capexMid];
-        let payback = null;
-        for (let y = 1; y <= 10; y++) {
-          const bNext = baseSeries[y - 1] + annualDieselCost * Math.pow(1.035, y - 1);
-          const sNext = solarSeries[y - 1] + capexMid * 0.012;
-          if (payback === null && sNext <= bNext) {
-            const prevGap = solarSeries[y - 1] - baseSeries[y - 1];
-            const gain = (bNext - baseSeries[y - 1]) - (sNext - solarSeries[y - 1]);
-            payback = (y - 1) + prevGap / Math.max(1, gain);
-          }
-          baseSeries.push(bNext);
-          solarSeries.push(sNext);
-        }
-        const pb = payback || 3.8;
-        const netSave = baseSeries[10] - solarSeries[10];
+  /* ----- Panel admin ----- */
+  if (isAdmin) {
+    $('admin').classList.remove('hidden');
+    const gen = () => {
+      const p = $('aPreset').value, q = new URLSearchParams();
+      $('aCustom').classList.toggle('hidden', p !== 'custom');
+      if (p === 'custom') { q.set('empresa', clean($('aName').value, 60) || 'Empresa Solar'); if ($('aSub').value) q.set('ciudad', clean($('aSub').value, 80)); if (digits($('aWa').value)) q.set('wa', digits($('aWa').value)); if (okMail($('aMail').value)) q.set('mail', $('aMail').value); }
+      else q.set('c', p);
+      if ($('aPrices').value === '0') q.set('precios', '0');
+      if (hex($('aColor').value)) q.set('color', hex($('aColor').value));
+      if (parseFloat($('aCapex').value) > 0) q.set('capex', parseFloat($('aCapex').value));
+      if (parseFloat($('aPanel').value) >= 300) q.set('w', parseFloat($('aPanel').value));
+      if ($('aDemo').value === '0') q.set('demo', '0');
+      const url = location.origin + location.pathname + '?' + q.toString();
+      $('aUrl').value = url; $('aOpen').href = url;
+    };
+    ['aPreset', 'aPrices', 'aName', 'aSub', 'aWa', 'aMail', 'aColor', 'aCapex', 'aPanel', 'aDemo'].forEach((id) => { $(id).addEventListener('input', gen); $(id).addEventListener('change', gen); });
+    $('aCopy').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText($('aUrl').value); $('aCopy').textContent = '¡Copiado!'; setTimeout(() => { $('aCopy').textContent = 'Copiar enlace'; }, 1600); });
+    gen();
+  }
 
-        return {
-          modeTitle: 'Bombeo Solar Agrícola Directo',
-          regionLabel,
-          hsp,
-          panels,
-          kwp,
-          eq2Label: 'Bomba + Variador',
-          eq2Val: `${pumpHp} HP`,
-          eq2Sub: `Caudal pico ~${peakFlowH.toFixed(1)} m³/h`,
-          eq3Label: 'Área paneles',
-          eq3Val: `~${area} m²`,
-          eq3Sub: `ADT ${headM} m · ${flowM3} m³/día`,
-          finLabel: 'Retorno vs. Diésel',
-          finVal: `${pb.toFixed(1)} años`,
-          finSub: 'Cero gasto de diésel',
-          capexLow: capexMid * 0.93,
-          capexHigh: capexMid * 1.07,
-          highlightText: `Ahorro en diésel (10 a.): ${fmtS(Math.max(0, netSave))}`,
-          chartTitle: 'Gasto acumulado 10 años: Motobomba Diésel vs. Bombeo Solar',
-          seriesAName: 'Bombeo con Diésel + mantenimiento',
-          seriesBName: 'Sistema de Bombeo Solar Fotovoltaico',
-          seriesA: baseSeries,
-          seriesB: solarSeries,
-          paybackYr: pb,
-          summaryLine: `Bombeo Solar ${pumpHp} HP (${kwp.toFixed(2)} kWp / ${panels} paneles 585W) | Agua: ${flowM3} m³/día a ADT ${headM} m`
-        };
-      }
-
-      function renderChart(res) {
-        const box = el('svgBox');
-        const svg = el('mainSvg');
-        const w = Math.max(280, Math.floor(box.clientWidth || 540));
-        const h = 225;
-        const narrow = w < 430;
-
-        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        svg.setAttribute('width', String(w));
-        svg.setAttribute('height', String(h));
-
-        const left = 60;
-        const right = 16;
-        const top = 18;
-        const bottom = 28;
-        const pw = w - left - right;
-        const ph = h - top - bottom;
-        const yMax = Math.max(res.seriesA[10], res.seriesB[10]) * 1.10;
-
-        const xAt = (yr) => left + (yr / 10) * pw;
-        const yAt = (v) => top + (1 - v / yMax) * ph;
-
-        const parts = [];
-        for (let i = 0; i <= 3; i++) {
-          const val = (yMax / 3) * i;
-          const y = yAt(val);
-          const lbl = val === 0 ? 'S/ 0' : `S/ ${Math.round(val / 1000)}k`;
-          parts.push(`<line x1="${left}" y1="${y.toFixed(1)}" x2="${w - right}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="1" />`);
-          parts.push(`<text x="${left - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)">${lbl}</text>`);
-        }
-
-        const yrs = narrow ? [0, 2, 4, 6, 8, 10] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-        for (let i = 0; i < yrs.length; i++) {
-          const yr = yrs[i];
-          parts.push(`<text x="${xAt(yr).toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="12" fill="var(--muted)">A${yr}</text>`);
-        }
-
-        const pA = res.seriesA.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
-        const pB = res.seriesB.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
-
-        parts.push(`<path d="${pA}" fill="none" stroke="var(--danger)" stroke-width="2.3" stroke-dasharray="6 4" />`);
-        parts.push(`<path d="${pB}" fill="none" stroke="var(--success)" stroke-width="2.8" stroke-linecap="round" />`);
-
-        if (res.paybackYr <= 10) {
-          const pbX = xAt(res.paybackYr);
-          const fl = Math.min(9, Math.floor(res.paybackYr));
-          const fr = res.paybackYr - fl;
-          const pbVal = res.seriesA[fl] + fr * (res.seriesA[fl + 1] - res.seriesA[fl]);
-          const pbY = yAt(pbVal);
-          parts.push(`<circle cx="${pbX.toFixed(1)}" cy="${pbY.toFixed(1)}" r="8" fill="var(--primary)" fill-opacity="0.22" />`);
-          parts.push(`<circle cx="${pbX.toFixed(1)}" cy="${pbY.toFixed(1)}" r="4.5" fill="var(--primary)" stroke="var(--surface)" stroke-width="1.5" />`);
-          const txtAnchor = res.paybackYr > 7.2 ? 'end' : 'start';
-          const txtDx = res.paybackYr > 7.2 ? -10 : 10;
-          parts.push(`<text x="${(pbX + txtDx).toFixed(1)}" y="${(pbY + 15).toFixed(1)}" text-anchor="${txtAnchor}" font-size="12" font-weight="700" fill="var(--primary)">Retorno (${res.paybackYr.toFixed(1)} a.)</text>`);
-        }
-
-        parts.push(`<text x="${left + 8}" y="${top + 13}" font-size="12" font-weight="700" fill="var(--danger)">--- ${res.seriesAName}</text>`);
-        parts.push(`<text x="${left + 8}" y="${top + 30}" font-size="12" font-weight="700" fill="var(--success)">─── ${res.seriesBName}</text>`);
-
-        svg.innerHTML = parts.join('');
-      }
-
-      function renderAll() {
-        document.title = `${activeCompany.name} — Dimensionador Solar 24/7`;
-        el('brandTitle').textContent = activeCompany.name;
-        el('brandSubPill').textContent = activeCompany.sub;
-
-        el('tabOngrid').classList.toggle('active', activeTab === 'ongrid');
-        el('tabHybrid').classList.toggle('active', activeTab === 'hybrid');
-        el('tabPump').classList.toggle('active', activeTab === 'pump');
-        el('ctrlOngrid').classList.toggle('hidden', activeTab !== 'ongrid');
-        el('ctrlHybrid').classList.toggle('hidden', activeTab !== 'hybrid');
-        el('ctrlPump').classList.toggle('hidden', activeTab !== 'pump');
-
-        const res = calculate();
-        el('badgeSystem').textContent = res.modeTitle;
-        el('outPanels').textContent = `${res.panels} paneles`;
-        el('outKwp').textContent = `${res.kwp.toFixed(2)} kWp (585 W)`;
-
-        el('lblEquip2').textContent = res.eq2Label;
-        el('outEquip2').textContent = res.eq2Val;
-        el('subEquip2').textContent = res.eq2Sub;
-
-        el('lblEquip3').textContent = res.eq3Label;
-        el('outEquip3').textContent = res.eq3Val;
-        el('subEquip3').textContent = res.eq3Sub;
-
-        el('lblFin1').textContent = res.finLabel;
-        el('outFin1').textContent = res.finVal;
-        el('subFin1').textContent = res.finSub;
-
-        el('capexBanner').classList.toggle('hidden', !showPrices);
-        el('capexHiddenBanner').classList.toggle('hidden', showPrices);
-        el('outCapexRange').textContent = `${fmtS(res.capexLow)} – ${fmtS(res.capexHigh)}`;
-        el('outSavingsHighlight').textContent = res.highlightText;
-        el('outSavingsHighlightAlt').textContent = res.highlightText;
-        el('chartTitle').textContent = res.chartTitle;
-
-        renderChart(res);
-
-        const clientName = (el('leadName').value || 'Cliente Web').trim();
-        const roof = el('leadRoof').value;
-        const timeline = el('leadTimeline').value;
-
-        const msgLines = [
-          `Hola ${activeCompany.name}, realicé un pre-dimensionamiento en su calculadora solar 24/7:`,
-          `• Cliente: ${clientName}`,
-          `• Zona: ${res.regionLabel} (${res.hsp} HSP)`,
-          `• Sistema: ${res.summaryLine}`,
-          `• Superficie: ${roof}`,
-          `• Plazo: ${timeline}`,
-          `Solicito cotización formal y validación técnica.`
-        ];
-        const msgText = msgLines.join('\n');
-        el('leadPreview').textContent = msgText;
-        el('waButton').href = `https://wa.me/${activeCompany.phone}?text=${encodeURIComponent(msgText)}`;
-      }
-
-      // Wire events
-      el('themeBtn').addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
-        renderAll();
-      });
-      el('printBtn').addEventListener('click', () => window.print());
-
-      el('tabOngrid').addEventListener('click', () => { activeTab = 'ongrid'; renderAll(); });
-      el('tabHybrid').addEventListener('click', () => { activeTab = 'hybrid'; renderAll(); });
-      el('tabPump').addEventListener('click', () => { activeTab = 'pump'; renderAll(); });
-
-      document.querySelectorAll('[data-bill]').forEach((b) => {
-        b.addEventListener('click', () => {
-          el('inBill').value = b.getAttribute('data-bill');
-          renderAll();
-        });
-      });
-      document.querySelectorAll('[data-kwh]').forEach((b) => {
-        b.addEventListener('click', () => {
-          el('inDailyKwh').value = b.getAttribute('data-kwh');
-          renderAll();
-        });
-      });
-      document.querySelectorAll('[data-pump]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const [q, h] = b.getAttribute('data-pump').split('|');
-          el('inFlow').value = q;
-          el('inHead').value = h;
-          renderAll();
-        });
-      });
-
-      ['regionSelect', 'inBill', 'tariffType', 'inDailyKwh', 'autonomyType', 'inFlow', 'inHead', 'leadName', 'leadRoof', 'leadTimeline'].forEach((id) => {
-        el(id).addEventListener('input', renderAll);
-        el(id).addEventListener('change', renderAll);
-      });
-
-      if (window.ResizeObserver) {
-        const ro = new ResizeObserver(() => renderAll());
-        ro.observe(el('svgBox'));
-      } else {
-        window.addEventListener('resize', renderAll);
-      }
-      renderAll();
-    })();
-  </script>
+  if (!showPrices) { /* modo sin precios */ }
+  let lastW = 0;
+  if (window.ResizeObserver) new ResizeObserver(() => { const w = $('cashBox').clientWidth; if (Math.abs(w - lastW) > 1) { lastW = w; if (last) { drawCash(last.res); drawMonthly(last.res); } } }).observe($('cashBox'));
+  applyBrand(); applyProfile(); setTab(['off', 'pump'].indexOf(Q.get('tab')) >= 0 ? Q.get('tab') : 'on');
+})();
+</script>
 </body>
 </html>
